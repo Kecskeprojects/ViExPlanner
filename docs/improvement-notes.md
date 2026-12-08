@@ -40,6 +40,39 @@ done). Decisions to leave something as it is stay here, with their reasons.
 - Export of a filtered list to xlsx/CSV.
 - A light/dark switch in the app (today it follows Windows).
 
+## Tooling (investigated 2026-12-08)
+
+- **The tests are on xUnit v2.** NuGet marks `xunit` 2.9.3 deprecated ("Legacy", successor
+  `xunit.v3`). The test project still has the template's VSTest setup: `coverlet.collector` 6.0.4
+  (current: 10.x), `Microsoft.NET.Test.Sdk` 17.14.1 (18.12) and `xunit.runner.visualstudio` 3.1.4
+  (4.x). The Discord bot and KecskeProjectsSite have the current setup to copy:
+  - `xunit.v3` instead of `xunit`, with `<OutputType>Exe</OutputType>` (v3 test projects are
+    executables).
+  - A root `global.json` with `"test": { "runner": "Microsoft.Testing.Platform" }`. The test command
+    in CLAUDE.md then becomes `dotnet test --project ViExPlanner.Tests`.
+  - `Microsoft.Testing.Extensions.CodeCoverage` for coverage instead of `coverlet.collector`, which
+    only works under VSTest.
+  - Keep `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` (updated) for Visual Studio's Test
+    Explorer, as the other two projects do.
+  - The 36 test methods are plain `[Fact]` / `[Theory]` tests with no fixtures or output helpers,
+    so the move should need few code changes.
+- **`[ObservableProperty]` on fields.** The view models use the toolkit's older field form (18
+  fields: `ImportViewModel` 2, `MainViewModel` 1, `TransactionsViewModel` 15). CommunityToolkit.Mvvm
+  8.4 also takes it on partial properties with C# 14, the default for `net10.0`:
+  `[ObservableProperty] public partial bool IsBusy { get; set; }`. Its MVVMTK0042 suggestion has a
+  code fix that converts them, and the other attributes (`[NotifyCanExecuteChangedFor]`) move along.
+- **Nothing enforces "no warnings".** CLAUDE.md asks for builds with no warnings, but the repository
+  has no `Directory.Build.props`, `.editorconfig` or `.gitattributes`, so a warning doesn't fail the
+  build and the analyzers run at the SDK's default level. The Discord bot and KecskeProjectsSite have
+  all three to copy:
+  - `Directory.Build.props`: `AnalysisLevel` `latest-recommended`, `EnforceCodeStyleInBuild`,
+    `GenerateDocumentationFile` (so the build reports IDE0005) with CS1591 off, and
+    `TreatWarningsAsErrors` except the NuGet audit warnings NU1901–NU1904.
+  - A root `.editorconfig` with the line endings, the BOM rule and the code style.
+  - `.gitattributes` with `* text=auto eol=crlf` (today 47 of the 52 tracked files are LF in the
+    working copy and 5 are CRLF).
+  - Expect the stricter analyzers to report warnings at first, to fix rather than silence.
+
 ## Ideas (2026-12-07)
 
 - **Gaps in the booked ID sequence.** A booked `Banki azonosító` ends in a running number per account
