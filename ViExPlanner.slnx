@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ViExPlanner.App/ViExPlanner.App.csproj" />
+  <Project Path="ViExPlanner.Core/ViExPlanner.Core.csproj" />
+  <Project Path="ViExPlanner.Tests/ViExPlanner.Tests.csproj" />
+</Solution>

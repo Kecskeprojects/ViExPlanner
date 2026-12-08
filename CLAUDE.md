@@ -20,7 +20,7 @@ Folders in each project:
 
 Commands (from the solution folder):
 ```
-dotnet build ViExPlanner.sln
+dotnet build ViExPlanner.slnx
 dotnet test ViExPlanner.Tests
 dotnet run --project ViExPlanner.App
 ```
