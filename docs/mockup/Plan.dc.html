@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ViExPlanner – Plan vs actual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0f5fa8}a:hover{color:#0b4680}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;color:#1b1b1b;text-decoration:none}
+.nav a:hover{background:#e0e0e0;color:#1b1b1b}
+.nav a.on{background:#dce8f7;color:#0b4680;font-weight:600}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{display:block;font-size:12px;color:#5c5c5c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 1120px; display: flex; flex-wrap: wrap; background: #f3f3f3; color: #1b1b1b; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 14px">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; background: #ebebeb; border-right: 1px solid #dcdcdc">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 12px 18px; font-weight: 600; font-size: 16px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #0f6cbd; width: 22px; height: 22px"><path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5"></path><path d="M16 14h.01"></path></svg>ViExPlanner</div>
+<a href="Main.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>Overview</a>
+<a href="Transactions.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Transactions</a>
+<a href="Counterparties.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 9M22 21v-1a6 6 0 0 0-4-5.6"></path></svg>Counterparties</a>
+<a class="on" href="Plan.dc.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"></path></svg>Plan vs actual</a>
+<a href="Import.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>Import</a>
+<div style="flex-grow: 1; min-height: 24px"></div>
+<p style="margin: 0; padding: 8px 12px; font-size: 12px; line-height: 1.5; color: #5c5c5c">money.db · 3 912 transactions<br>2 accounts · last import 7 Dec 2026</p>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 600">Plan vs actual</h1>
+<p style="margin: 4px 0 0; color: #5c5c5c">Your monthly plan from Money v2.xlsx (sheet 2026) checked against the bank's transactions</p>
+</div>
+<div role="group" aria-label="Month" style="display: inline-flex; padding: 3px; background: #e6e6e6; border-radius: 7px; gap: 2px">
+<sc-for list="{{months}}" as="m" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="border: 0; border-radius: 5px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; color: #1b1b1b; background: {{m.bg}}; font-weight: {{m.weight}}; box-shadow: {{m.shadow}}">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="5">
+<div style="flex: 1 1 180px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 13px; color: #5c5c5c">{{t.name}}</div>
+<div class="num" style="font-size: 18px; font-weight: 600">{{t.actual}} <span style="font-size: 13px; font-weight: 400; color: #5c5c5c">/ {{t.planned}}</span></div>
+<span style="height: 8px; background: #f0f0f0; border-radius: 4px"><span style="display: block; height: 8px; border-radius: 4px; background: {{t.color}}; width: {{t.pct}}%"></span></span>
+<div style="font-size: 12px; color: #5c5c5c">{{t.note}}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<section aria-label="Planned items" style="flex: 2 1 600px; min-width: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; overflow-x: auto">
+<div style="min-width: 760px">
+<div style="display: grid; grid-template-columns: minmax(0, 1.2fr) 118px 52px minmax(0, 1.4fr) 92px minmax(0, 1.2fr); gap: 12px; padding: 10px 16px; font-size: 12px; font-weight: 600; color: #5c5c5c; border-bottom: 1px solid #e3e3e3">
+<span>Planned item</span><span style="text-align: right">Planned</span><span>Day</span><span>Matched transaction</span><span style="text-align: right">Actual</span><span>Status</span>
+</div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 16px; background: #f7f7f7; border-bottom: 1px solid #ececec; font-size: 13px">
+<span style="font-weight: 600">{{g.name}}</span><span class="num" style="color: #5c5c5c">{{g.sum}}</span>
+</div>
+<sc-for list="{{g.items}}" as="r" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(0, 1.2fr) 118px 52px minmax(0, 1.4fr) 92px minmax(0, 1.2fr); gap: 12px; align-items: center; padding: 7px 16px; border-bottom: 1px solid #f0f0f0; font-size: 13px">
+<span style="font-weight: 600">{{r.name}}</span>
+<span class="num" style="text-align: right">{{r.planned}}<span class="sub">{{r.fx}}</span></span>
+<span style="color: #5c5c5c">{{r.day}}</span>
+<span style="min-width: 0"><span style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.match}}</span><span class="sub">{{r.matchDate}}</span></span>
+<span class="num" style="text-align: right">{{r.actual}}</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; color: {{r.color}}">
+<sc-if value="{{r.ok}}" hint-placeholder-val="{{ true }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M20 6L9 17l-5-5"></path></svg></sc-if>
+<sc-if value="{{r.warn}}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></sc-if>
+<sc-if value="{{r.wait}}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></sc-if>
+<sc-if value="{{r.miss}}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px"><circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg></sc-if>
+<span>{{r.status}}</span></span>
+</div>
+</sc-for>
+</sc-for>
+<p style="margin: 0; padding: 10px 16px; font-size: 12px; color: #5c5c5c; line-height: 1.5">An item matches when the counterparty rule fits, the amount is within ±10% (EUR items at that year's OTP rate, as in Money v2) and the date is within ±5 days of the day. You can also link one by hand.</p>
+</div>
+</section>
+
+<aside aria-label="Not in the plan" style="flex: 1 1 280px; min-width: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Not in the plan</h2>
+<p style="margin: 0; font-size: 12px; color: #5c5c5c">{{unplannedNote}}</p>
+<sc-for list="{{unplanned}}" as="u" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; border-bottom: 1px solid #f3f3f3">
+<span style="min-width: 0"><span style="display: block; font-weight: 600">{{u.name}}</span><span class="sub">{{u.meta}}</span></span>
+<span class="num" style="font-weight: 600; color: {{u.color}}">{{u.amount}}</span>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; padding-top: 4px"><span>Unplanned spending</span><span class="num">{{unplannedTotal}}</span></div>
+<button type="button" style="align-self: flex-start; margin-top: 6px; height: 34px; padding: 0 12px; border: 1px solid #cfcfcf; border-radius: 6px; background: #fff; font: inherit; font-size: 13px; cursor: pointer">Add one to the plan…</button>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const month = st.month || 'dec';
+    const self = this;
+    const ft = function (n) { return Math.round(n).toLocaleString('hu-HU') + ' Ft'; };
+    const S = {
+      paid: { color: '#0b6a28', ok: true },
+      warn: { color: '#8a5300', warn: true },
+      wait: { color: '#5c5c5c', wait: true },
+      miss: { color: '#b3261e', miss: true }
+    };
+    // [type, name, planned Ft, fx text, day, dec:[kind, match, date, actual, status], nov:[...]]
+    const P = [
+      ['Bevétel','Alap bér',712000,'',10,['wait','—','expected around 10 Dec',0,'Expected in 3 days'],['paid','ACME KFT','10 Nov',712000,'Received']],
+      ['Kötelező kiadás','Life insurance',12500,'',1,['paid','BIZTOSÍTÓ ZRT','1 Dec',12500,'Paid'],['paid','BIZTOSÍTÓ ZRT','1 Nov',12500,'Paid']],
+      ['Kötelező kiadás','Account package fee',3900,'',1,['paid','SZÁMLACSOMAG DÍJ','1 Dec',3900,'Paid'],['paid','SZÁMLACSOMAG DÍJ','1 Nov',3900,'Paid']],
+      ['Kötelező kiadás','Electricity and gas',18000,'',8,['wait','—','',0,'Due tomorrow'],['warn','ENERGIA ZRT','8 Nov',21450,'3 450 Ft more']],
+      ['Kötelező kiadás','Rent',195000,'',10,['wait','—','',0,'Due in 3 days'],['paid','Transfer to 11600006-…','10 Nov',195000,'Paid']],
+      ['Kötelező kiadás','Building fee',36000,'',10,['wait','—','',0,'Due in 3 days'],['paid','KÖZÖS KÖLTSÉG','10 Nov',36000,'Paid']],
+      ['Kötelező kiadás','Phone and internet',24600,'',15,['wait','—','',0,'Due in 8 days'],['paid','TELEKOM NYRT','14 Nov',24600,'Paid']],
+      ['Egyéb kiadás','Spotify',2290,'',4,['paid','PAYPAL *SPOTIFY*P7K2M9','4 Dec',2290,'Paid'],['paid','PAYPAL *SPOTIFY*P7K2M9','4 Nov',2290,'Paid']],
+      ['Egyéb kiadás','Discord',3364,'8.99 EUR',6,['warn','PAYPAL *DISCORD','6 Dec · pending',3790,'426 Ft more'],['warn','PAYPAL *DISCORD','6 Nov',3790,'426 Ft more']],
+      ['Egyéb kiadás','Gym',9900,'',12,['wait','—','',0,'Due in 5 days'],['miss','No payment found','search 7–17 Nov',0,'Not found']],
+      ['Egyéb kiadás','Streaming',4990,'',20,['wait','—','',0,'Due in 13 days'],['paid','NETSTREAM.COM','20 Nov',4990,'Paid']],
+      ['Egyéb kiadás','Google One',1090,'',30,['wait','—','',0,'Due 30 Dec'],['paid','Google GOOGLE*ONE','30 Nov',1090,'Paid']],
+      ['Félretett','Savings pot',150000,'',10,['wait','—','',0,'Due in 3 days'],['paid','PERSELYSZÁMLA 10001','10 Nov',150000,'Moved']]
+    ];
+    const idx = month === 'dec' ? 5 : 6;
+    const order = ['Bevétel','Kötelező kiadás','Egyéb kiadás','Félretett'];
+    const totals = {};
+    const groups = order.map(function (type) {
+      const rows = P.filter(function (p) { return p[0] === type; });
+      let planned = 0, actual = 0;
+      const items = rows.map(function (p) {
+        const a = p[idx];
+        planned += p[2]; actual += a[3];
+        const s = S[a[0]];
+        return { name: p[1], planned: ft(p[2]), fx: p[3] ? p[3] + ' at 374.18' : '', day: p[4] + '.', match: a[1], matchDate: a[2],
+          actual: a[3] ? ft(a[3]) : '–', status: a[4], color: s.color, ok: !!s.ok, warn: !!s.warn, wait: !!s.wait, miss: !!s.miss };
+      });
+      totals[type] = { planned: planned, actual: actual };
+      return { name: type, sum: ft(actual) + ' of ' + ft(planned), items: items };
+    });
+    const unplannedDec = [['Steam','Entertainment · 7 Dec · pending',-11312],['SPAR','Groceries · 5 Dec · pending',-8615],['Wolt','Eating out · 3 Dec',-6135],['BudapestGO','Transport · 3 Dec',-1000],['Minta Péter','Uncategorized · 2 Dec',25000]];
+    const unplannedNov = [['SPAR','Groceries · 7 payments',-52310],['Tesco','Groceries · 4 payments',-48900],['Wolt','Eating out · 5 orders',-33020],['Steam','Entertainment · 2 payments',-19050],['BudapestGO','Transport · 6 tickets',-6000]];
+    const U = month === 'dec' ? unplannedDec : unplannedNov;
+    let spent = 0;
+    const unplanned = U.map(function (u) {
+      if (u[2] < 0) spent -= u[2];
+      return { name: u[0], meta: u[1], amount: (u[2] > 0 ? '+' : '−') + ft(Math.abs(u[2])), color: u[2] > 0 ? '#0b6a28' : '#1b1b1b' };
+    });
+    const free = totals['Bevétel'].planned - totals['Kötelező kiadás'].planned - totals['Egyéb kiadás'].planned - totals['Félretett'].planned;
+    const pct = function (a, p) { return Math.min(100, Math.round(a / p * 100)); };
+    const tile = function (name, key, note) {
+      return { name: name, actual: ft(totals[key].actual), planned: ft(totals[key].planned), pct: pct(totals[key].actual, totals[key].planned), color: key === 'Bevétel' ? '#257de0' : '#2370cd', note: note };
+    };
+    const tiles = [
+      tile('Összes bevétel', 'Bevétel', month === 'dec' ? 'salary expected around 10 Dec' : 'salary arrived 10 Nov'),
+      tile('Kötelező kiadás', 'Kötelező kiadás', month === 'dec' ? '2 of 6 paid' : '6 of 6 paid · 1 cost more'),
+      tile('Egyéb kiadás', 'Egyéb kiadás', month === 'dec' ? '2 of 5 paid' : '4 of 5 paid · 1 not found'),
+      tile('Félretett', 'Félretett', month === 'dec' ? 'due 10 Dec' : 'done'),
+      { name: 'Szabadon felhasználható', actual: ft(spent), planned: ft(free), pct: pct(spent, free), color: '#f47230', note: 'spent outside the plan so far' }
+    ];
+    const months = [['nov','November 2026'],['dec','December 2026']].map(function (m) {
+      const on = m[0] === month;
+      return { label: m[1], pressed: on ? 'true' : 'false', bg: on ? '#ffffff' : 'transparent', weight: on ? '600' : '400',
+        shadow: on ? '0 1px 2px rgba(0,0,0,.14)' : 'none', pick: function () { self.setState({ month: m[0] }); } };
+    });
+    return { groups: groups, tiles: tiles, months: months, unplanned: unplanned, unplannedTotal: ft(spent),
+      unplannedNote: month === 'dec' ? 'Transactions from 1–7 Dec that no planned item claimed' : 'Biggest of 61 unplanned transactions in November' };
+  }
+}
+</script>
+</body>
+</html>

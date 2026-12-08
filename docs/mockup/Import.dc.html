@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ViExPlanner – Import</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0f5fa8}a:hover{color:#0b4680}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;color:#1b1b1b;text-decoration:none}
+.nav a:hover{background:#e0e0e0;color:#1b1b1b}
+.nav a.on{background:#dce8f7;color:#0b4680;font-weight:600}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{display:block;font-size:12px;color:#5c5c5c}
+.btn{height:34px;padding:0 12px;border:1px solid #cfcfcf;border-radius:6px;background:#fff;font:inherit;font-size:13px;cursor:pointer;color:#1b1b1b}
+</style>
+</helmet>
+<div style="min-height: 960px; display: flex; flex-wrap: wrap; background: #f3f3f3; color: #1b1b1b; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 14px">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; background: #ebebeb; border-right: 1px solid #dcdcdc">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 12px 18px; font-weight: 600; font-size: 16px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #0f6cbd; width: 22px; height: 22px"><path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5"></path><path d="M16 14h.01"></path></svg>ViExPlanner</div>
+<a href="Main.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>Overview</a>
+<a href="Transactions.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Transactions</a>
+<a href="Counterparties.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 9M22 21v-1a6 6 0 0 0-4-5.6"></path></svg>Counterparties</a>
+<a href="Plan.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"></path></svg>Plan vs actual</a>
+<a class="on" href="Import.dc.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>Import</a>
+<div style="flex-grow: 1; min-height: 24px"></div>
+<p style="margin: 0; padding: 8px 12px; font-size: 12px; line-height: 1.5; color: #5c5c5c">money.db · 3 912 transactions<br>2 accounts · last import 7 Dec 2026</p>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 600">Import</h1>
+<p style="margin: 4px 0 0; color: #5c5c5c">Drop the bank's xlsx exports here. Exports may overlap and may span several years: rows already in money.db are skipped.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<div style="flex: 3 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Add files" style="background: #fff; border: 2px dashed #b9c9de; border-radius: 10px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 34px; height: 34px; color: #0f6cbd"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
+<div style="font-size: 16px; font-weight: 600">Drop transactions.xlsx here</div>
+<div style="font-size: 13px; color: #5c5c5c">Several files at once are fine · nothing is saved until you press Import</div>
+<button type="button" style="height: 36px; padding: 0 16px; border: 0; border-radius: 6px; background: #0f6cbd; color: #fff; font: inherit; font-weight: 600; cursor: pointer">Browse…</button>
+</section>
+
+<section aria-label="Last import" style="background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">transactions.xlsx</h2>
+<span style="font-size: 12px; color: #5c5c5c">imported 7 Dec 2026, 19:31</span>
+</div>
+<div style="font-size: 13px; color: #5c5c5c; margin-top: -8px">Sheet “Tranzakciók” · export covers 1–7 Dec 2026 (Lekérdezés kezdete / vége) · 1 account in the header</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="flex: 1 1 110px; padding: 10px 12px; background: #f7f7f7; border-radius: 6px"><div class="num" style="font-size: 20px; font-weight: 600">20</div><div style="font-size: 12px; color: #5c5c5c">rows read</div></div>
+<div style="flex: 1 1 110px; padding: 10px 12px; background: #eef4fc; border-radius: 6px"><div class="num" style="font-size: 20px; font-weight: 600">14</div><div style="font-size: 12px; color: #5c5c5c">new</div></div>
+<div style="flex: 1 1 110px; padding: 10px 12px; background: #f7f7f7; border-radius: 6px"><div class="num" style="font-size: 20px; font-weight: 600">4</div><div style="font-size: 12px; color: #5c5c5c">already in money.db</div></div>
+<div style="flex: 1 1 110px; padding: 10px 12px; background: #f7f7f7; border-radius: 6px"><div class="num" style="font-size: 20px; font-weight: 600">2</div><div style="font-size: 12px; color: #5c5c5c">pending → now booked</div></div>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45">
+<li style="display: flex; gap: 8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; margin-top: 2px; color: #5c5c5c"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>Header found on row 15. Columns are matched by their names, so an export with extra or reordered columns still reads.</span></li>
+<li style="display: flex; gap: 8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; margin-top: 2px; color: #5c5c5c"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>3 card payments have no Könyvelés dátuma yet. They are kept as pending and replaced when a later export books them.</span></li>
+<li style="display: flex; gap: 8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; margin-top: 2px; color: #5c5c5c"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>9 rows have an empty Ellenoldali számlaszám (card payments). That is normal: they are grouped by name instead.</span></li>
+<li style="display: flex; gap: 8px; color: #8a5300"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; margin-top: 2px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span>Warning: 2 account numbers were stored as numbers, not text. Excel keeps only 15 digits of a number, so the last digits may already be wrong in the file. They are marked for you to check.</span></li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Transactions.dc.html" style="display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 6px; background: #0f6cbd; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600">Show the 14 new rows</a>
+<button type="button" class="btn">Undo this import</button>
+</div>
+</section>
+</div>
+
+<div style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Imported periods" style="background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Imported periods</h2>
+<div role="group" aria-label="Account" style="display: inline-flex; padding: 3px; background: #ececec; border-radius: 7px; gap: 2px">
+<sc-for list="{{accts}}" as="m" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="border: 0; border-radius: 5px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; color: #1b1b1b; background: {{m.bg}}; font-weight: {{m.weight}}; box-shadow: {{m.shadow}}">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: grid; grid-template-columns: 40px repeat(12, minmax(0, 1fr)); gap: 3px; font-size: 11px; color: #5c5c5c; text-align: center"><span></span><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+<sc-for list="{{years}}" as="y" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 40px repeat(12, minmax(0, 1fr)); gap: 3px; align-items: center">
+<span style="font-size: 12px; color: #5c5c5c">{{y.year}}</span>
+<sc-for list="{{y.cells}}" as="c" hint-placeholder-count="12">
+<span title="{{c.tip}}" style="height: 20px; border-radius: 3px; box-sizing: border-box; background: {{c.bg}}; border: {{c.border}}"></span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #5c5c5c">
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #2370cd"></span>whole month</span>
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #9dc8f7"></span>part of the month</span>
+<span style="display: inline-flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 2px; border: 1px dashed #9e9e9e; box-sizing: border-box"></span>nothing imported</span>
+</div>
+<div style="font-size: 13px; color: #8a5300; display: flex; gap: 8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; margin-top: 2px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span>{{gap}}</span></div>
+</section>
+
+<section aria-label="Accounts" style="background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Accounts and known balances</h2>
+<p style="margin: 0; font-size: 12px; color: #5c5c5c; line-height: 1.5">The export has no balance column, so each balance chart is counted back and forward from one figure you type in.</p>
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f0f0f0">
+<span><strong>Main account</strong><span class="sub">11773016-01234567</span></span>
+<span style="text-align: right"><span class="num" style="display: block; font-weight: 600">1 246 380 Ft</span><span class="sub">on 7 Dec 2026 · <a href="#">Edit</a></span></span>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13px; padding: 6px 0">
+<span><strong>Savings pot 10001</strong><span class="sub">11773016-00010001 · seen as counterparty</span></span>
+<button type="button" class="btn">Set balance…</button>
+</div>
+</section>
+
+<section aria-label="Import history" style="background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600">History</h2>
+<sc-for list="{{history}}" as="h" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0">
+<span style="min-width: 0"><span style="display: block">{{h.file}}</span><span class="sub">{{h.range}}</span></span>
+<span class="num" style="color: #5c5c5c; text-align: right">{{h.added}}<span class="sub">{{h.when}}</span></span>
+</div>
+</sc-for>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const acct = st.acct || 'main';
+    const self = this;
+    const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    // f = whole month, p = part, n = nothing
+    const cov = {
+      main: { 2024: 'ffffffffffff', 2025: 'ffpfffffffff', 2026: 'fffffffffffp' },
+      pot: { 2024: 'nnnnnnnnnnnn', 2025: 'nnnnnfffffff', 2026: 'fffffffffffp' }
+    };
+    const notes = {
+      main: { '2025-3': 'Mar 2025: 1–14 imported, 15–31 missing', '2026-12': 'Dec 2026: 1–7 imported (to date)' },
+      pot: { '2026-12': 'Dec 2026: 1–7 imported (to date)' }
+    };
+    const years = [2024, 2025, 2026].map(function (y) {
+      return { year: y, cells: cov[acct][y].split('').map(function (k, i) {
+        const tip = notes[acct][y + '-' + (i + 1)] || (M[i] + ' ' + y + ': ' + (k === 'f' ? 'whole month imported' : k === 'p' ? 'part imported' : 'nothing imported'));
+        return { tip: tip, bg: k === 'f' ? '#2370cd' : k === 'p' ? '#9dc8f7' : '#ffffff', border: k === 'n' ? '1px dashed #9e9e9e' : '0' };
+      }) };
+    });
+    const accts = [['main','Main account'],['pot','Savings pot 10001']].map(function (m) {
+      const on = m[0] === acct;
+      return { label: m[1], pressed: on ? 'true' : 'false', bg: on ? '#ffffff' : 'transparent', weight: on ? '600' : '400',
+        shadow: on ? '0 1px 2px rgba(0,0,0,.14)' : 'none', pick: function () { self.setState({ acct: m[0] }); } };
+    });
+    const history = [
+      { file: 'transactions.xlsx', range: '1–7 Dec 2026', added: '14 new', when: '7 Dec 2026' },
+      { file: 'transactions (3).xlsx', range: '1 Oct – 30 Nov 2026', added: '231 new', when: '1 Dec 2026' },
+      { file: 'transactions (2).xlsx', range: '1 Apr 2025 – 30 Sep 2026', added: '2 057 new', when: '2 Oct 2026' },
+      { file: 'transactions (1).xlsx', range: '1 Jan 2024 – 14 Mar 2025 · over a year in one file', added: '1 610 new', when: '2 Oct 2026' }
+    ];
+    return { years: years, accts: accts, history: history,
+      gap: acct === 'main' ? 'Gap: 15–31 Mar 2025 is in no export. Download that range from the bank and drop it here.' : 'The pot only shows up as a counterparty before Jun 2025, so its own balance starts there.' };
+  }
+}
+</script>
+</body>
+</html>

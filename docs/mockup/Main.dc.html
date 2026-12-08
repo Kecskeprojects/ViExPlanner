@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ViExPlanner – Overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0f5fa8}a:hover{color:#0b4680}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;color:#1b1b1b;text-decoration:none}
+.nav a:hover{background:#e0e0e0;color:#1b1b1b}
+.nav a.on{background:#dce8f7;color:#0b4680;font-weight:600}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 960px; display: flex; flex-wrap: wrap; background: #f3f3f3; color: #1b1b1b; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; font-size: 14px">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; background: #ebebeb; border-right: 1px solid #dcdcdc">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 12px 18px; font-weight: 600; font-size: 16px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #0f6cbd; width: 22px; height: 22px"><path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5"></path><path d="M16 14h.01"></path></svg>ViExPlanner</div>
+<a class="on" href="Main.dc.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>Overview</a>
+<a href="Transactions.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Transactions</a>
+<a href="Counterparties.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 9M22 21v-1a6 6 0 0 0-4-5.6"></path></svg>Counterparties</a>
+<a href="Plan.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"></path></svg>Plan vs actual</a>
+<a href="Import.dc.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>Import</a>
+<div style="flex-grow: 1; min-height: 24px"></div>
+<p style="margin: 0; padding: 8px 12px; font-size: 12px; line-height: 1.5; color: #5c5c5c">money.db · 3 912 transactions<br>2 accounts · last import 7 Dec 2026</p>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 600">Overview</h1>
+<p style="margin: 4px 0 0; color: #5c5c5c">All accounts · 1 Jan – 7 Dec 2026</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<select aria-label="Year" style="height: 36px; padding: 0 10px; border: 1px solid #cfcfcf; border-radius: 6px; background: #fff; font: inherit"><option>2026</option><option>2025</option><option>2024</option><option>All years</option></select>
+<select aria-label="Account" style="height: 36px; padding: 0 10px; border: 1px solid #cfcfcf; border-radius: 6px; background: #fff; font: inherit"><option>All accounts</option><option>Main · 11773016-01234567</option><option>Savings pot 10001</option></select>
+<a href="Import.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 6px; background: #0f6cbd; color: #fff; text-decoration: none; font-weight: 600"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>Import xlsx</a>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 200px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px 16px">
+<div style="font-size: 13px; color: #5c5c5c">Income</div>
+<div class="num" style="font-size: 24px; font-weight: 600; margin-top: 4px">7 890 000 Ft</div>
+<div style="font-size: 12px; color: #5c5c5c; margin-top: 2px">+4% on the same period of 2025</div>
+</div>
+<div style="flex: 1 1 200px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px 16px">
+<div style="font-size: 13px; color: #5c5c5c">Spending</div>
+<div class="num" style="font-size: 24px; font-weight: 600; margin-top: 4px">7 030 000 Ft</div>
+<div style="font-size: 12px; color: #5c5c5c; margin-top: 2px">1 141 card payments · 186 transfers</div>
+</div>
+<div style="flex: 1 1 200px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px 16px">
+<div style="font-size: 13px; color: #5c5c5c">Net</div>
+<div class="num" style="font-size: 24px; font-weight: 600; margin-top: 4px">+860 000 Ft</div>
+<div style="font-size: 12px; color: #5c5c5c; margin-top: 2px">10.9% of income kept</div>
+</div>
+<div style="flex: 1 1 200px; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 14px 16px">
+<div style="font-size: 13px; color: #5c5c5c">Moved to savings pots</div>
+<div class="num" style="font-size: 24px; font-weight: 600; margin-top: 4px">312 000 Ft</div>
+<div style="font-size: 12px; color: #5c5c5c; margin-top: 2px">kept out of income and spending</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="flex: 2 1 520px; min-width: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Balance · Main account</h2>
+<span class="num" style="font-size: 13px; color: #5c5c5c">today <strong style="color: #1b1b1b; font-size: 15px">1 246 380 Ft</strong></span>
+</div>
+<p style="margin: 4px 0 8px; font-size: 12px; color: #5c5c5c">Worked back from the balance you entered for 7 Dec · includes 3 pending card payments (−23 717 Ft)</p>
+<svg viewBox="0 0 640 200" role="img" aria-label="Main account balance through 2026: from 980 000 Ft on 1 January, peaking at 1 481 000 Ft in September, 1 246 380 Ft today" style="width: 100%; height: auto; display: block">
+<g stroke="#e7e7e7" stroke-width="1"><line x1="48" x2="620" y1="153.3" y2="153.3"></line><line x1="48" x2="620" y1="100" y2="100"></line><line x1="48" x2="620" y1="46.7" y2="46.7"></line></g>
+<line x1="48" x2="620" y1="180" y2="180" stroke="#c2c2c2" stroke-width="1"></line>
+<g fill="#5c5c5c" font-size="11" text-anchor="end"><text x="40" y="157">1.0M</text><text x="40" y="104">1.2M</text><text x="40" y="51">1.4M</text></g>
+<polygon fill="#257de0" fill-opacity="0.10" points="48,180 48,158.7 95.7,135.2 143.3,96.3 191,93.6 238.7,62.4 286.3,66.4 334,40 381.7,73.1 429.3,58.9 477,25.1 524.7,58.4 572.3,49.9 620,87.7 620,180"></polygon>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="48,158.7 95.7,135.2 143.3,96.3 191,93.6 238.7,62.4 286.3,66.4 334,40 381.7,73.1 429.3,58.9 477,25.1 524.7,58.4 572.3,49.9 620,87.7"></polyline>
+<g fill="transparent"><circle cx="95.7" cy="135.2" r="10"><title>31 Jan: 1 068 000 Ft</title></circle><circle cx="143.3" cy="96.3" r="10"><title>28 Feb: 1 214 000 Ft</title></circle><circle cx="191" cy="93.6" r="10"><title>31 Mar: 1 224 000 Ft</title></circle><circle cx="238.7" cy="62.4" r="10"><title>30 Apr: 1 341 000 Ft</title></circle><circle cx="286.3" cy="66.4" r="10"><title>31 May: 1 326 000 Ft</title></circle><circle cx="334" cy="40" r="10"><title>30 Jun: 1 425 000 Ft</title></circle><circle cx="381.7" cy="73.1" r="10"><title>31 Jul: 1 301 000 Ft</title></circle><circle cx="429.3" cy="58.9" r="10"><title>31 Aug: 1 354 000 Ft</title></circle><circle cx="477" cy="25.1" r="10"><title>30 Sep: 1 481 000 Ft</title></circle><circle cx="524.7" cy="58.4" r="10"><title>31 Oct: 1 356 000 Ft (200 000 Ft moved to a pot)</title></circle><circle cx="572.3" cy="49.9" r="10"><title>30 Nov: 1 388 000 Ft</title></circle></g>
+<circle cx="620" cy="87.7" r="5" fill="#257de0" stroke="#fff" stroke-width="2"><title>7 Dec: 1 246 380 Ft</title></circle>
+<g fill="#5c5c5c" font-size="11" text-anchor="middle"><text x="95.7" y="196">Jan</text><text x="143.3" y="196">Feb</text><text x="191" y="196">Mar</text><text x="238.7" y="196">Apr</text><text x="286.3" y="196">May</text><text x="334" y="196">Jun</text><text x="381.7" y="196">Jul</text><text x="429.3" y="196">Aug</text><text x="477" y="196">Sep</text><text x="524.7" y="196">Oct</text><text x="572.3" y="196">Nov</text><text x="620" y="196">Dec</text></g>
+</svg>
+</section>
+
+<section style="flex: 1 1 300px; min-width: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Spending by category</h2>
+<a href="Transactions.dc.html" style="font-size: 13px">Details</a>
+</div>
+<p style="margin: 4px 0 12px; font-size: 12px; color: #5c5c5c">Your categories, set by rules · bank category when no rule matches</p>
+<div style="display: flex; flex-direction: column; gap: 9px; font-size: 13px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+<div title="{{c.tip}}" style="display: flex; align-items: center; gap: 10px">
+<span style="flex: 0 0 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span>
+<span style="flex: 1 1 auto; height: 10px; background: #f0f0f0; border-radius: 4px"><span style="display: block; height: 10px; border-radius: 4px; width: {{c.pct}}%; background: {{c.color}}"></span></span>
+<span class="num" style="flex: 0 0 92px; text-align: right">{{c.amount}}</span>
+</div>
+</sc-for>
+</div>
+<a href="Transactions.dc.html" style="display: inline-block; margin-top: 12px; font-size: 13px">Categorize 37 transactions →</a>
+</section>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="flex: 2 1 520px; min-width: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+<div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Income and spending</h2>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5c5c5c"><span style="width: 10px; height: 10px; border-radius: 2px; background: #257de0"></span>Income</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5c5c5c"><span style="width: 10px; height: 10px; border-radius: 2px; background: #f47230"></span>Spending</span>
+</div>
+<div role="group" aria-label="Group by" style="display: inline-flex; padding: 3px; background: #ececec; border-radius: 7px; gap: 2px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="border: 0; border-radius: 5px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; color: #1b1b1b; background: {{m.bg}}; font-weight: {{m.weight}}; box-shadow: {{m.shadow}}">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; margin-top: 16px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="12">
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 100%; height: 170px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid #c2c2c2">
+<div title="{{g.inTip}}" style="width: {{g.w}}px; height: {{g.inPx}}px; background: #257de0; border-radius: 4px 4px 0 0"></div>
+<div title="{{g.outTip}}" style="width: {{g.w}}px; height: {{g.outPx}}px; background: #f47230; border-radius: 4px 4px 0 0"></div>
+</div>
+<span style="font-size: 12px; color: #5c5c5c">{{g.label}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #5c5c5c">{{note}} · hover a bar for the amount · click a bar to open those transactions</p>
+</section>
+
+<section style="flex: 1 1 300px; min-width: 0; background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">December vs plan</h2>
+<a href="Plan.dc.html" style="font-size: 13px">Open</a>
+</div>
+<sc-for list="{{plan}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 5px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>{{p.name}}</span><span class="num" style="color: #5c5c5c">{{p.text}}</span></div>
+<span style="height: 8px; background: #f0f0f0; border-radius: 4px"><span style="display: block; height: 8px; border-radius: 4px; background: #2370cd; width: {{p.pct}}%"></span></span>
+</div>
+</sc-for>
+<div style="border-top: 1px solid #ececec; padding-top: 10px; font-size: 13px; line-height: 1.6">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Unplanned spending so far</span><span class="num" style="font-weight: 600">26 405 Ft</span></div>
+<div style="color: #5c5c5c">Next due: electricity and gas, 18 000 Ft on 8 Dec</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = (this.state && this.state.mode) || 'month';
+    const data = {
+      month: [['Jan',712,598],['Feb',712,541],['Mar',712,677],['Apr',745,603],['May',712,702],['Jun',712,588],['Jul',712,811],['Aug',712,634],['Sep',712,560],['Oct',712,612],['Nov',712,655],['Dec*',25,49]],
+      quarter: [['Q1',2136,1816],['Q2',2169,1893],['Q3',2136,2005],['Q4*',1449,1316]],
+      year: [['2024',7620,6890],['2025',8270,7415],['2026*',7890,7030]]
+    };
+    const rows = data[mode];
+    const max = Math.max.apply(null, rows.map(function (r) { return Math.max(r[1], r[2]); }));
+    const w = { month: 16, quarter: 30, year: 36 }[mode];
+    const ft = function (k) { return (k * 1000).toLocaleString('hu-HU') + ' Ft'; };
+    const groups = rows.map(function (r) {
+      return { label: r[0], w: w, inPx: Math.round(r[1] / max * 160), outPx: Math.round(r[2] / max * 160),
+        inTip: r[0] + ' income: ' + ft(r[1]), outTip: r[0] + ' spending: ' + ft(r[2]) };
+    });
+    const self = this;
+    const modes = [['month','Month'],['quarter','Quarter'],['year','Year']].map(function (m) {
+      const on = m[0] === mode;
+      return { label: m[1], pressed: on ? 'true' : 'false', bg: on ? '#ffffff' : 'transparent', weight: on ? '600' : '400',
+        shadow: on ? '0 1px 2px rgba(0,0,0,.14)' : 'none', pick: function () { self.setState({ mode: m[0] }); } };
+    });
+    const catRows = [['Groceries',1640],['Bills and utilities',1410],['Eating out',980],['Shopping',840],['Transport',610],['Subscriptions',420],['Entertainment',380],['Uncategorized',750]];
+    const cats = catRows.map(function (c) {
+      return { name: c[0], amount: ft(c[1]), pct: Math.round(c[1] / 1640 * 100), color: c[0] === 'Uncategorized' ? '#9e9e9e' : '#f47230',
+        tip: c[0] + ': ' + ft(c[1]) + ' (' + Math.round(c[1] / 7030 * 100) + '% of spending)' };
+    });
+    const plan = [
+      { name: 'Kötelező kiadás', text: '16 400 / 290 000 Ft', pct: 6 },
+      { name: 'Egyéb kiadás', text: '6 080 / 21 634 Ft', pct: 28 },
+      { name: 'Félretett', text: '0 / 150 000 Ft', pct: 0 }
+    ];
+    return { groups: groups, modes: modes, cats: cats, plan: plan,
+      note: mode === 'year' ? '* 2026 to date' : '* to 7 Dec' };
+  }
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 View · Expense · Planner: a WPF desktop app that imports the bank's xlsx transaction exports into a
 local SQLite file and shows them grouped and filtered. Planning (today the separate `Money v2.xlsx`
 workbook, later "Spending Plan") comes in a later phase. Open work and ideas are in
-`docs/improvement-notes.md`.
+`docs/improvement-notes.md`. The design mockup of the whole app (made-up data, all five pages, with
+screenshots) is in `docs/mockup/`. Its README says which parts are built.
 
 ## Solution
 
