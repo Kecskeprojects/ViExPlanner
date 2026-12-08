@@ -73,6 +73,26 @@ done). Decisions to leave something as it is stay here, with their reasons.
     working copy and 5 are CRLF).
   - Expect the stricter analyzers to report warnings at first, to fix rather than silence.
 
+## .NET 11 (investigated 2026-12-08)
+
+The app stays on .NET 10, an LTS release supported until November 2028, so there is no need to move.
+The Discord bot and KecskeProjectsSite are on .NET 11. Before a move, read this:
+
+- **Fix the amount conversion first.** .NET 11 converts `double` to `decimal` exactly: `(decimal)1234.56`
+  gives `1234.5599999999999454303178936` on .NET 11 and `1234.56` on .NET 10 (run 2026-12-08).
+  `BankExportReader.TryReadAmount` casts the double ClosedXML returns (`(decimal)value.GetNumber()`),
+  so amounts read from numeric cells would be stored in money.db with those long tails. Round after
+  converting, `Math.Round((decimal)value.GetNumber(), 2)`, and add a test with such an amount.
+- **WPF** in .NET 11 only fixes bugs, among them Fluent theme backdrop and background fixes on
+  Windows 10, which the dev PC runs ([WPF .NET 11](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/whats-new/net110)).
+- **Runtime async** is opt-in, as in the other two projects: `<Features>runtime-async=on</Features>` in
+  the project files (or a `Directory.Build.props`) runs `async` methods without compiler-built state
+  machines, which shortens exception stack traces and allocates less.
+- **Nothing else applies.** C# 15's collection-expression arguments fit only
+  `BankExportReader.cs:71` (`new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)`), which
+  starts empty and reads as well as it is. Unions, the new LINQ joins and `EqualityComparer<T>.Create`
+  have nothing to replace.
+
 ## Ideas (2026-12-07)
 
 - **Gaps in the booked ID sequence.** A booked `Banki azonosító` ends in a running number per account
