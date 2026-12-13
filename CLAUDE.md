@@ -56,7 +56,10 @@ The bank's account-history download ("Számlatörténet"), one sheet:
 - **Account numbers and IDs are read as text, never as numbers.** Excel keeps 15 significant digits, so
   a 24-digit account stored as a number has lost digits; the reader keeps it but warns.
   Account numbers vary in length; `AccountNumbers.Normalize` strips spaces and dashes.
-- One file can span several years and several accounts (main HUF, virtual card account, EUR savings).
+- One file can span several years and several accounts. Today there are three (main HUF, virtual card,
+  EUR savings), but more will come: **never assume a fixed set of accounts.** Lists, filters, totals
+  and charts come from the account numbers in money.db, so a new account appears with the first
+  export that has it.
 - `Ellenoldali számlaszám` is filled only for transfers to the piggy-bank account (`PERSELYSZÁMLA …`).
 - The bank filters booked rows by **booking date**, so rows from before `kezdete` can appear.
 

@@ -5,20 +5,24 @@ done). Decisions to leave something as it is stay here, with their reasons.
 
 ## Phase 2: overview and balance (planned 2026-12-07)
 
-- **Account names.** Let each account get a short name (main, virtual card, EUR savings), stored in
-  money.db. Use it in the account filter, the Import page, and a narrow Account column in the
-  transactions grid. Today these show the full 24-digit number.
+- **Account names.** An `Accounts` table in money.db (account number, short name), filled on import
+  whenever a new account number shows up. An account without a name shows its number, as today.
+  Names are set on the Import page. Use them in the account filter, the Import page, and a narrow
+  Account column in the transactions grid. Today these show the full 24-digit number.
 - **Balance chart.** The export has no balance column. Ask for one known balance per account (an
   anchor: amount on a date, read from the bank app) and compute the balance from the transactions
-  around it. One line per account, in the account's currency.
+  around it. One line per account, in the account's currency. An account without an anchor has no line.
 - **Overview page.** Month-by-month money in, money out and net; the top categories and
   counterparties of the selected month; pending total.
 - **Own categories.** Rules that map a counterparty or note (contains / regex) to a category of my own.
   The bank category stays as it is. Plus counterparty merging ("PAYPAL *SPOTIFY*P7K2M9" →
   "Spotify"). The card terminal IDs in `Közlemény` (`2026.12.05 4400112233 …`) need cleaning first.
 - **Internal transfers.** Piggy-bank deposits and withdrawals (`PERSELYSZÁMLA …`, the only rows with an
-  `Ellenoldali számlaszám`), top-ups of the virtual card account, and moves to the EUR account are not
-  spending. Mark them so the totals can leave them out. Today they count as money in and out.
+  `Ellenoldali számlaszám`) and moves between my own accounts (today: virtual card top-ups and EUR
+  savings) are not spending. Mark them so the totals can leave them out. Today they count as money in
+  and out. Find moves between own accounts by pairing, not by naming accounts: money out of one
+  account in money.db and into another at about the same time. The amounts match, or the currencies
+  differ. This way any new account is covered.
 - **Counterparty and category ordering across currencies** (`PeriodGrouping.Group`): groups are ordered
   by the sum of absolute amounts, adding HUF and EUR as if they were the same unit. This is harmless while
   EUR rows are few. Fix it with the EUR conversion (Phase 4).
@@ -110,11 +114,15 @@ The Discord bot and KecskeProjectsSite are on .NET 11. Before a move, read this:
 - **The sample `transactions.xlsx` was edited (investigated 2026-12-07).** Every `Banki azonosító` and
   `Ellenoldali számlaszám` holds the account number. Importing it stores 1 row, and the reader reports
   19 repeated IDs. With the real IDs (the 20 values shared in chat, which match the rows in order),
-  all 20 import, and a second import adds 0. Real exports are not affected.
+  all 20 import, and a second import adds 0. A fresh, unedited export imported fine (2026-12-13).
 - **Collapsed groups reopen when a filter changes (2026-12-07).** Each change builds a new view.
   Remember the collapsed group keys if this becomes annoying.
 
 ## Decisions
+
+- **Accounts are open-ended (2026-12-13).** More accounts will be opened, so nothing may list the
+  three of today in code. Checked on that day: the Phase 1 code builds every account list from the
+  data and has no fixed set. The Phase 2 items above are written the same way.
 
 - **The data folder lives next to the exe (2026-12-07).** money.db is not critical data. Keeping it
   beside the app makes it easy to find and back up. The app must not be installed into Program Files.
