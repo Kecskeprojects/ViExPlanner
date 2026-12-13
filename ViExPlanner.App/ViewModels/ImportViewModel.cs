@@ -3,20 +3,21 @@ using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using ViExPlanner.App.Communication;
 using ViExPlanner.App.Tools;
 using ViExPlanner.Core.Communication;
 using ViExPlanner.Core.Tools;
+using ViExPlanner.DatabaseORM.Interface.Service;
 
 namespace ViExPlanner.App.ViewModels;
 
 public sealed partial class ImportViewModel : PageViewModel
 {
-    private readonly string databasePath;
-    private readonly Action reload;
-    private readonly Action accountsRenamed;
+    private readonly IServiceProvider services;
+    private readonly Func<Task> reload;
+    private readonly Func<Task> accountsRenamed;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(BrowseCommand))]
@@ -27,9 +28,9 @@ public sealed partial class ImportViewModel : PageViewModel
 
     /// <param name="reload">Reads money.db again and refreshes every page (after an import).</param>
     /// <param name="accountsRenamed">Refreshes the other pages' account names; this page already shows them.</param>
-    public ImportViewModel(string databasePath, string dataFolder, Action reload, Action accountsRenamed)
+    public ImportViewModel(IServiceProvider services, string dataFolder, Func<Task> reload, Func<Task> accountsRenamed)
     {
-        this.databasePath = databasePath;
+        this.services = services;
         this.reload = reload;
         this.accountsRenamed = accountsRenamed;
         DataFolder = dataFolder;
@@ -56,7 +57,7 @@ public sealed partial class ImportViewModel : PageViewModel
 
     public void Load(IReadOnlyList<Transaction> transactions, IReadOnlyList<ImportRecord> imports, AccountDirectory accounts)
     {
-        Accounts.ReplaceAll(AccountSummaries.Build(transactions, accounts).Select(summary => new AccountRowViewModel(summary, SaveName)));
+        Accounts.ReplaceAll(AccountSummaries.Build(transactions, accounts).Select(summary => new AccountRowViewModel(summary, SaveNameAsync)));
         History.ReplaceAll(imports.Select(ImportHistoryRow.From));
         OnPropertyChanged(nameof(HasAccounts));
         OnPropertyChanged(nameof(HasNoAccounts));
@@ -75,9 +76,9 @@ public sealed partial class ImportViewModel : PageViewModel
             foreach (var path in paths)
             {
                 Status = $"Importing {Path.GetFileName(path)}…";
-                Outcomes.Insert(0, await Task.Run(() => ImportFile(path)));
+                Outcomes.Insert(0, await Task.Run(() => ImportFileAsync(path)));
             }
-            reload();
+            await reload();
         }
         finally
         {
@@ -105,34 +106,41 @@ public sealed partial class ImportViewModel : PageViewModel
     private void OpenDataFolder() =>
         Process.Start(new ProcessStartInfo { FileName = DataFolder, UseShellExecute = true });
 
-    private ImportOutcome ImportFile(string path)
+    private async Task<ImportOutcome> ImportFileAsync(string path)
     {
-        var fileName = Path.GetFileName(path);
+        string fileName = Path.GetFileName(path);
         try
         {
-            var export = BankExportReader.Read(path);
-            var result = MoneyDatabase.Import(databasePath, export, DateTime.Now);
-            return ImportOutcome.From(result, MoneyDatabase.LoadAccounts(databasePath));
+            BankExport export = BankExportReader.Read(path);
+            using IServiceScope scope = services.CreateScope();
+            ImportResult result = await scope.ServiceProvider.GetRequiredService<IImportService>().ImportAsync(export, DateTime.Now);
+            AccountDirectory accounts = await scope.ServiceProvider.GetRequiredService<IAccountService>().GetAccountsAsync();
+            return ImportOutcome.From(result, accounts);
         }
         // Whatever goes wrong with one file (not a workbook, no transaction sheet, locked, database
         // error) is shown on that file's card; the other files are still imported.
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            return ImportOutcome.Failed(fileName, exception.Message);
+            return ImportOutcome.Failed(fileName, exception.InnerException?.Message ?? exception.Message);
         }
     }
 
-    private bool SaveName(AccountRowViewModel row, string name)
+    /// <returns>False when the name could not be saved; the row then shows why.</returns>
+    private async Task<bool> SaveNameAsync(AccountRowViewModel row, string name)
     {
         try
         {
-            MoneyDatabase.SetAccountName(databasePath, row.AccountNumber, name);
-            accountsRenamed();
+            using (IServiceScope scope = services.CreateScope())
+            {
+                await scope.ServiceProvider.GetRequiredService<IAccountService>().SetNameAsync(row.AccountNumber, name);
+            }
+            await accountsRenamed();
             return true;
         }
-        catch (Exception exception) when (exception is SqliteException or IOException or UnauthorizedAccessException)
+        // Called from a property setter, so nothing may escape: a database error is shown on the row
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            row.Error = $"Not saved: {exception.Message}";
+            row.Error = $"Not saved: {exception.InnerException?.Message ?? exception.Message}";
             return false;
         }
     }

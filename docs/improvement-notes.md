@@ -92,6 +92,9 @@ The Discord bot and KecskeProjectsSite are on .NET 11. Before a move, read this:
   `BankExportReader.cs:71` (`new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)`), which
   starts empty and reads as well as it is. Unions, the new LINQ joins and `EqualityComparer<T>.Create`
   have nothing to replace.
+- **EF Core moves with it.** The database layer is on EF Core 10 (10.0.16), because EF Core 11 targets
+  only net11.0. Move `Microsoft.EntityFrameworkCore.Sqlite`, `.Design` and the local `dotnet-ef` tool
+  (`dotnet-tools.json`) to 11 in the same step.
 
 ## Ideas (2026-12-07)
 
@@ -116,6 +119,11 @@ The Discord bot and KecskeProjectsSite are on .NET 11. Before a move, read this:
 
 ## Decisions
 
+- **money.db goes through EF Core (2026-12-13).** The hand-written SQL (`MoneyDatabase`) was replaced by
+  `ViExPlanner.DatabaseORM`, laid out like KecskeProjectsSite: generic repository, services, Mapster,
+  migrations. Older money.db files are not detected or converted: this is early development, so a
+  money.db from before EF Core is simply deleted (the start then fails with "table already exists").
+  From here on, schema changes go through migrations.
 - **Accounts are open-ended (2026-12-13).** More accounts will be opened, so nothing may list the
   three of today in code. Checked on that day: the Phase 1 code builds every account list from the
   data and has no fixed set. The Phase 2 items above are written the same way. Account names

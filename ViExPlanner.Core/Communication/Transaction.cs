@@ -4,10 +4,10 @@ namespace ViExPlanner.Core.Communication;
 public sealed record Transaction
 {
     /// <summary>Database key; 0 until the row is stored.</summary>
-    public long Id { get; init; }
+    public int Id { get; init; }
 
     /// <summary>The import that stored this row; 0 until the row is stored.</summary>
-    public long ImportId { get; init; }
+    public int ImportId { get; init; }
 
     /// <summary>Számlaszám: the account the transaction is on, without spaces or dashes.</summary>
     public required string AccountNumber { get; init; }

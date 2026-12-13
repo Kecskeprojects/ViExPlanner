@@ -1,29 +1,43 @@
 ﻿using System.IO;
 using System.Windows;
 using Microsoft.Data.Sqlite;
-using ViExPlanner.App.Tools;
+using Microsoft.Extensions.DependencyInjection;
+using ViExPlanner.App.Constants;
 using ViExPlanner.App.ViewModels;
-using ViExPlanner.Core.Tools;
+using ViExPlanner.DatabaseORM;
 
 namespace ViExPlanner.App;
 
 public partial class App : Application
 {
-    protected override void OnStartup(StartupEventArgs e)
+    private ServiceProvider? services;
+
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        services = AppStartup.Run();
+        MainViewModel mainViewModel = services.GetRequiredService<MainViewModel>();
+
         try
         {
-            MoneyDatabase.EnsureCreated(AppPaths.DatabasePath);
+            await DatabaseStartup.PrepareDatabaseAsync(services);
+            await mainViewModel.LoadAsync();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SqliteException)
         {
-            MessageBox.Show($"money.db could not be opened in {AppPaths.DataFolder}.\n\n{exception.Message}",
+            _ = MessageBox.Show($"money.db could not be opened in {AppConstants.DataFolder}.\n\n{exception.Message}",
                 "ViExPlanner", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
 
-        new MainWindow { DataContext = new MainViewModel(AppPaths.DatabasePath, AppPaths.DataFolder) }.Show();
+        MainWindow mainWindow = new() { DataContext = mainViewModel };
+        mainWindow.Show();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        services?.Dispose();
+        base.OnExit(e);
     }
 }

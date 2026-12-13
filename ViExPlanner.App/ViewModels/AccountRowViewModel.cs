@@ -8,7 +8,7 @@ namespace ViExPlanner.App.ViewModels;
 /// <summary>One account in money.db on the Import page, with its name as an editable field.</summary>
 public sealed partial class AccountRowViewModel : ObservableObject
 {
-    private readonly Func<AccountRowViewModel, string, bool> saveName;
+    private readonly Func<AccountRowViewModel, string, Task<bool>> saveName;
     private string savedName;
 
     [ObservableProperty]
@@ -19,7 +19,7 @@ public sealed partial class AccountRowViewModel : ObservableObject
     private string error = "";
 
     /// <param name="saveName">Stores the new name; returns false (after setting <see cref="Error"/>) when it could not.</param>
-    public AccountRowViewModel(AccountSummary summary, Func<AccountRowViewModel, string, bool> saveName)
+    public AccountRowViewModel(AccountSummary summary, Func<AccountRowViewModel, string, Task<bool>> saveName)
     {
         this.saveName = saveName;
         AccountNumber = summary.AccountNumber;
@@ -52,9 +52,15 @@ public sealed partial class AccountRowViewModel : ObservableObject
         if (trimmed == savedName)
             return;
 
-        if (saveName(this, trimmed))
+        // The save catches its own errors (shown in Error), so nothing is lost by not awaiting it here
+        _ = SaveAsync(trimmed);
+    }
+
+    private async Task SaveAsync(string newName)
+    {
+        if (await saveName(this, newName))
         {
-            savedName = trimmed;
+            savedName = newName;
             Error = "";
         }
     }

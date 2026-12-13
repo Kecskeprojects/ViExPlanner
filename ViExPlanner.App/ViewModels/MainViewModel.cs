@@ -1,23 +1,24 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using ViExPlanner.Core.Tools;
+using Microsoft.Extensions.DependencyInjection;
+using ViExPlanner.App.Constants;
+using ViExPlanner.Core.Communication;
+using ViExPlanner.DatabaseORM.Interface.Service;
 
 namespace ViExPlanner.App.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    private readonly string databasePath;
+    private readonly IServiceProvider services;
 
     [ObservableProperty]
     private PageViewModel? currentPage;
 
-    public MainViewModel(string databasePath, string dataFolder)
+    public MainViewModel(IServiceProvider services)
     {
-        this.databasePath = databasePath;
+        this.services = services;
         Transactions = new TransactionsViewModel(() => CurrentPage = Import);
-        Import = new ImportViewModel(databasePath, dataFolder, Reload, ReloadAccounts);
+        Import = new ImportViewModel(services, AppConstants.DataFolder, ReloadAsync, ReloadAccountsAsync);
         Pages = [Transactions, Import];
-        Reload();
-        CurrentPage = Transactions.HasTransactions ? Transactions : Import;
     }
 
     public TransactionsViewModel Transactions { get; }
@@ -25,6 +26,13 @@ public sealed partial class MainViewModel : ObservableObject
     public ImportViewModel Import { get; }
 
     public IReadOnlyList<PageViewModel> Pages { get; }
+
+    /// <summary>Reads money.db and opens the Transactions page, or the Import page while nothing is stored.</summary>
+    public async Task LoadAsync()
+    {
+        await ReloadAsync();
+        CurrentPage = Transactions.HasTransactions ? Transactions : Import;
+    }
 
     /// <summary>Files dropped anywhere on the window are imported on the Import page.</summary>
     public async Task ImportDroppedAsync(IReadOnlyList<string> paths)
@@ -34,15 +42,26 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>Reads money.db again and refreshes every page.</summary>
-    private void Reload()
+    private async Task ReloadAsync()
     {
-        var transactions = MoneyDatabase.LoadTransactions(databasePath);
-        var imports = MoneyDatabase.LoadImports(databasePath);
-        var accounts = MoneyDatabase.LoadAccounts(databasePath);
+        List<Transaction> transactions;
+        List<ImportRecord> imports;
+        AccountDirectory accounts;
+        using (IServiceScope scope = services.CreateScope())
+        {
+            transactions = await scope.ServiceProvider.GetRequiredService<ITransactionService>().GetTransactionsAsync();
+            imports = await scope.ServiceProvider.GetRequiredService<IImportService>().GetImportsAsync();
+            accounts = await scope.ServiceProvider.GetRequiredService<IAccountService>().GetAccountsAsync();
+        }
+
         Transactions.Load(transactions, accounts);
         Import.Load(transactions, imports, accounts);
     }
 
     /// <summary>After a rename on the Import page, which keeps its own rows (and the focus in them).</summary>
-    private void ReloadAccounts() => Transactions.SetAccounts(MoneyDatabase.LoadAccounts(databasePath));
+    private async Task ReloadAccountsAsync()
+    {
+        using IServiceScope scope = services.CreateScope();
+        Transactions.SetAccounts(await scope.ServiceProvider.GetRequiredService<IAccountService>().GetAccountsAsync());
+    }
 }

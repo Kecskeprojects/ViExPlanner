@@ -3,7 +3,7 @@ namespace ViExPlanner.Core.Communication;
 /// <summary>One finished import, as kept in the Imports table.</summary>
 public sealed record ImportRecord
 {
-    public long Id { get; init; }
+    public int Id { get; init; }
 
     public required string FileName { get; init; }
 

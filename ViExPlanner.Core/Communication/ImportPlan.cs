@@ -7,7 +7,7 @@ public sealed record ImportPlan
     public required IReadOnlyList<Transaction> ToInsert { get; init; }
 
     /// <summary>Stored pending rows to delete: booked by now, or no longer reported by the bank.</summary>
-    public required IReadOnlyList<long> PendingToRemove { get; init; }
+    public required IReadOnlyList<int> PendingToRemove { get; init; }
 
     /// <summary>Rows already stored (or listed twice in the file).</summary>
     public int Duplicates { get; init; }

@@ -9,7 +9,7 @@ public sealed class ImportMergerTests
     private const string PendingId = "2026120714362126120714362147";
     private const string BookedId = "202612071436004219";
 
-    private static Transaction Tx(string bankId, string time, decimal amount, string? booked, string name = "PAYPAL *STEAM GAMES", long id = 0) =>
+    private static Transaction Tx(string bankId, string time, decimal amount, string? booked, string name = "PAYPAL *STEAM GAMES", int id = 0) =>
         new()
         {
             Id = id,
@@ -69,7 +69,7 @@ public sealed class ImportMergerTests
         var plan = ImportMerger.Plan([pending], Export([booked], to: "2026-12-08", queriedAt: "2026-12-08 09:00:00"));
 
         Assert.Equal([booked], plan.ToInsert);
-        Assert.Equal([7L], plan.PendingToRemove);
+        Assert.Equal([7], plan.PendingToRemove);
         Assert.Equal(1, plan.PendingBooked);
         Assert.Equal(0, plan.PendingDropped);
     }
@@ -82,7 +82,7 @@ public sealed class ImportMergerTests
 
         var plan = ImportMerger.Plan([pending], Export([booked]));
 
-        Assert.Equal([3L], plan.PendingToRemove);
+        Assert.Equal([3], plan.PendingToRemove);
         Assert.Equal(1, plan.PendingBooked);
     }
 
@@ -104,7 +104,7 @@ public sealed class ImportMergerTests
 
         var plan = ImportMerger.Plan([cancelled], Export([]));
 
-        Assert.Equal([9L], plan.PendingToRemove);
+        Assert.Equal([9], plan.PendingToRemove);
         Assert.Equal(1, plan.PendingDropped);
     }
 

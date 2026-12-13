@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ViExPlanner.Core\ViExPlanner.Core.csproj" />
+    <ProjectReference Include="..\ViExPlanner.DatabaseORM\ViExPlanner.DatabaseORM.csproj" />
   </ItemGroup>
 
 </Project>

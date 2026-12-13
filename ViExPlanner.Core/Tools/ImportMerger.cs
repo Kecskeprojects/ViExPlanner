@@ -17,7 +17,7 @@ public static class ImportMerger
 
         var seenInFile = new HashSet<(string, string)>();
         var toInsert = new List<Transaction>();
-        var pendingToRemove = new HashSet<long>();
+        var pendingToRemove = new HashSet<int>();
         var duplicates = 0;
         var pendingBooked = 0;
 
@@ -69,7 +69,7 @@ public static class ImportMerger
     /// then its booked row is in this export). Rows from before the period are left alone: their
     /// booked version may be in an export not imported yet.
     /// </summary>
-    private static int DropCancelledPending(List<Transaction> storedPending, BankExport export, HashSet<long> pendingToRemove)
+    private static int DropCancelledPending(List<Transaction> storedPending, BankExport export, HashSet<int> pendingToRemove)
     {
         if (!export.CoversQueryDay || export.From is not { } from)
             return 0;

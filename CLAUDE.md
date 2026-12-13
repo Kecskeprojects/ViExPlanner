@@ -10,12 +10,13 @@ screenshots) is in `docs/mockup/`. Its README says which parts are built.
 
 | Project | What it holds |
 |---|---|
-| `ViExPlanner.Core` (net10.0) | Everything that does not need WPF: reading exports, merging imports, money.db, grouping, filtering, formatting. |
+| `ViExPlanner.Core` (net10.0) | Everything that does not need WPF or the database: reading exports, merging imports, grouping, filtering, formatting. |
+| `ViExPlanner.DatabaseORM` (net10.0) | money.db through EF Core: models, context, generic repository, services, migrations. |
 | `ViExPlanner.App` (net10.0-windows, WPF, assembly `ViExPlanner.exe`) | Window, pages, view models. CommunityToolkit.Mvvm. |
-| `ViExPlanner.Tests` (xUnit) | Tests for Core. They build xlsx files in memory (`SampleExport`), so no real export is needed. |
+| `ViExPlanner.Tests` (xUnit) | Tests for Core and the database services. They build xlsx files in memory (`SampleExport`), so no real export is needed. |
 
 Folders in each project:
-- `Tools/`: static helper classes (`BankExportReader`, `ImportMerger`, `MoneyDatabase`, `AccountSummaries`, `PeriodGrouping`, `TransactionFiltering`, `MoneyText`, `AccountNumbers`, `AppPaths`).
+- `Tools/`: static helper classes (`BankExportReader`, `ImportMerger`, `AccountSummaries`, `PeriodGrouping`, `TransactionFiltering`, `MoneyText`, `AccountNumbers`).
 - `Communication/`: data-carrying types (records), even when only tools use them.
 - App only: `ViewModels/`, `Views/`.
 
@@ -31,22 +32,25 @@ Packages: ClosedXML (xlsx), Microsoft.Data.Sqlite, CommunityToolkit.Mvvm, xUnit.
 
 ## Data folder
 
-`AppPaths`: a `Data` folder next to the exe holds `money.db` (and later the spending plan workbook).
-It is created on start. The app must therefore live somewhere writable (not Program Files). Back it
+`AppConstants` (App/Constants): a `Data` folder next to the exe holds `money.db` (and later the spending plan
+workbook). It is created on start. The app must therefore live somewhere writable (not Program Files). Back it
 up by copying the folder.
 
-`MoneyDatabase` (static; each call opens and closes its own connection, `Pooling=false`, so the file
-is never left locked):
-- `Imports`: one row per imported file (period, accounts, counts).
-- `Transactions`: `UNIQUE (AccountNumber, BankId)`, index on `Time`. `ImportId` references `Imports`.
-- `Accounts`: account number and short name (empty until set). `Import` adds every account in the
-  export's header or rows that is not there yet, and returns them as `ImportResult.NewAccounts`.
-  `LoadAccounts` gives an `AccountDirectory`: `Label(number)` is the name, or the formatted number.
-- Values are stored as text: amounts as invariant decimals, times `yyyy-MM-dd HH:mm:ss`, dates `yyyy-MM-dd`.
-- The schema version is `PRAGMA user_version` (now 2). A schema change bumps it, and `EnsureCreated`
-  migrates step by step in one database transaction (version 2 added `Accounts`, filled from the stored
-  rows and imports). Migrations are tested from a hand-made older file (`AccountTests`).
-- `Import` plans and writes in one database transaction.
+Database layer: `ViExPlanner.DatabaseORM`, EF Core (SQLite) in the layout of the other projects
+(KecskeProjectsSite): `Model/` entities, `Context/MoneyDbContext`, `IGenericRepository<T>`/`GenericRepository<T>`
+(open generic, scoped), services (`IImportService`, `ITransactionService`, `IAccountService`) on
+`GenericService<T>`, Mapster mappings (`Mapping/MappingConfiguration`) between the models and Core's records.
+Services take and return Core records, never EF models.
+- `DatabaseStartup.ConfigureDatabaseServices` registers it all; `PrepareDatabaseAsync` applies the migrations.
+- `AppStartup` (App) builds the service provider. View models open a scope per piece of work
+  (`using IServiceScope scope = services.CreateScope()`), so each DbContext is short-lived.
+- Tables: `Accounts` (unique `AccountNumber`, `Name`), `Imports`, `ImportAccounts` (which accounts an export
+  covered), `Transactions` (unique `(AccountId, BankId)`, index on `Time`, FKs to `Accounts` and `Imports`).
+- `ImportService.ImportAsync` plans with `ImportMerger`, adds new accounts, and saves everything with one
+  `SaveChangesAsync` (one database transaction). It returns new accounts as `ImportResult.NewAccounts`.
+- `Pooling=False`, so the file is never left open between calls.
+- Schema changes: edit the models/context, then `dotnet ef migrations add Name --project ViExPlanner.DatabaseORM`
+  (`dotnet-ef` is a local tool: `dotnet tool restore`). Tests use `TestDatabase` (real registrations, temp file).
 
 ## The bank export
 
@@ -87,11 +91,11 @@ The bank's account-history download ("Számlatörténet"), one sheet:
    and its period starts on or before the pending row's time. An older export never brings back or
    removes pending rows.
 
-Importing the same file twice adds nothing. This is tested in `ImportMergerTests` and `MoneyDatabaseTests`.
+Importing the same file twice adds nothing. This is tested in `ImportMergerTests` and `ImportServiceTests`.
 
 ## App
 
-- `App.OnStartup`: `MoneyDatabase.EnsureCreated`, then `MainWindow` with `MainViewModel`. Without a
+- `App.OnStartup`: `AppStartup.Run`, `DatabaseStartup.PrepareDatabaseAsync`, `MainViewModel.LoadAsync`, then `MainWindow`. Without a
   `StartupUri`, a database error is shown in a message box.
 - Theme: WPF's built-in Fluent theme, merged as a resource dictionary in `App.xaml` (follows Windows
   light/dark). Use the theme's brush keys (`TextFillColorSecondaryBrush`, `CardBackgroundFillColorDefaultBrush`,
