@@ -68,6 +68,9 @@
                                         <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Headline}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Details}" Style="{StaticResource SecondaryText}" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding NewAccountsText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                                   Visibility="{Binding HasNewAccounts, Converter={StaticResource BoolToVisibility}}" />
                                         <Expander Margin="0,8,0,0"
                                                   Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVisibility}}">
                                             <Expander.Header>
@@ -105,16 +108,50 @@
                     <TextBlock Text="Accounts in money.db" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="None yet." Style="{StaticResource SecondaryText}"
                                Visibility="{Binding HasNoAccounts, Converter={StaticResource BoolToVisibility}}" />
-                    <ItemsControl ItemsSource="{Binding Accounts}" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Margin="0,0,0,10">
-                                    <TextBox Text="{Binding Label, Mode=OneWay}" Style="{StaticResource SelectableText}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Details}" Style="{StaticResource SecondaryText}" FontSize="12" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <TextBlock Style="{StaticResource SecondaryText}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"
+                               Text="A name shows instead of the number on every page."
+                               Visibility="{Binding HasAccounts, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- Any number of accounts can come, so past three or four the list scrolls, leaving room for the history. -->
+                    <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Accounts}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,10">
+                                        <DockPanel>
+                                            <Grid DockPanel.Dock="Left" Width="150" Margin="0,0,10,0">
+                                                <TextBox x:Name="NameBox" Text="{Binding Name}" MaxLength="40"
+                                                         KeyDown="OnNameKeyDown" AutomationProperties.Name="Account name" />
+                                                <TextBlock Text="Add a name" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding Text, ElementName=NameBox}" Value="" />
+                                                                        <Condition Binding="{Binding IsKeyboardFocused, ElementName=NameBox}" Value="False" />
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </MultiDataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
+                                            <TextBox Text="{Binding NumberText, Mode=OneWay}" Style="{StaticResource SelectableText}" FontSize="12"
+                                                     VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Details}" Style="{StaticResource SecondaryText}" FontSize="12" TextWrapping="Wrap"
+                                                   Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding Error}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </StackPanel>
             </Border>
 

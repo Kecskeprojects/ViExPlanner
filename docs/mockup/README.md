@@ -24,7 +24,7 @@ its own runtime; the loader covers the few template features the pages use (`sc-
 | [Transactions](Transactions.dc.html) | Grouped list, filters, details pane with the bank's column names, own category with "make a rule" | **Built in Phase 1**, without own categories and rules (Phase 2) |
 | [Counterparties](Counterparties.dc.html) | Bank names merged into one counterparty, totals, monthly pattern, recurring payments | Phase 2 (merging), Phase 3 (recurring payments) |
 | [Plan vs actual](Plan.dc.html) | The Money v2 plan's items matched to transactions, what is due, what is not in the plan | Phase 3 |
-| [Import](Import.dc.html) | Drop zone, per-file result and notes, imported periods per month with gaps, known balances, history, undo | **Built in Phase 1**: drop zone, results, accounts, history. The period map, balances and undo come later. |
+| [Import](Import.dc.html) | Drop zone, per-file result and notes, imported periods per month with gaps, known balances, history, undo | **Built in Phase 1**: drop zone, results, accounts, history. Account names came in Phase 2. The period map, balances and undo come later. |
 
 See `docs/improvement-notes.md` for the phases.
 

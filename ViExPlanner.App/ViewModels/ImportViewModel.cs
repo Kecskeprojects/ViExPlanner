@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Data.Sqlite;
 using Microsoft.Win32;
 using ViExPlanner.App.Communication;
 using ViExPlanner.App.Tools;
@@ -15,6 +16,7 @@ public sealed partial class ImportViewModel : PageViewModel
 {
     private readonly string databasePath;
     private readonly Action reload;
+    private readonly Action accountsRenamed;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(BrowseCommand))]
@@ -23,10 +25,13 @@ public sealed partial class ImportViewModel : PageViewModel
     [ObservableProperty]
     private string status = "";
 
-    public ImportViewModel(string databasePath, string dataFolder, Action reload)
+    /// <param name="reload">Reads money.db again and refreshes every page (after an import).</param>
+    /// <param name="accountsRenamed">Refreshes the other pages' account names; this page already shows them.</param>
+    public ImportViewModel(string databasePath, string dataFolder, Action reload, Action accountsRenamed)
     {
         this.databasePath = databasePath;
         this.reload = reload;
+        this.accountsRenamed = accountsRenamed;
         DataFolder = dataFolder;
     }
 
@@ -39,18 +44,21 @@ public sealed partial class ImportViewModel : PageViewModel
     /// <summary>What happened to each file imported since the app started, newest first.</summary>
     public ObservableCollection<ImportOutcome> Outcomes { get; } = [];
 
-    public ObservableCollection<AccountRow> Accounts { get; } = [];
+    public ObservableCollection<AccountRowViewModel> Accounts { get; } = [];
 
     public ObservableCollection<ImportHistoryRow> History { get; } = [];
+
+    public bool HasAccounts => Accounts.Count > 0;
 
     public bool HasNoAccounts => Accounts.Count == 0;
 
     public bool HasNoHistory => History.Count == 0;
 
-    public void Load(IReadOnlyList<Transaction> transactions, IReadOnlyList<ImportRecord> imports)
+    public void Load(IReadOnlyList<Transaction> transactions, IReadOnlyList<ImportRecord> imports, AccountDirectory accounts)
     {
-        Accounts.ReplaceAll(AccountSummaries.Build(transactions).Select(AccountRow.From));
+        Accounts.ReplaceAll(AccountSummaries.Build(transactions, accounts).Select(summary => new AccountRowViewModel(summary, SaveName)));
         History.ReplaceAll(imports.Select(ImportHistoryRow.From));
+        OnPropertyChanged(nameof(HasAccounts));
         OnPropertyChanged(nameof(HasNoAccounts));
         OnPropertyChanged(nameof(HasNoHistory));
     }
@@ -103,13 +111,29 @@ public sealed partial class ImportViewModel : PageViewModel
         try
         {
             var export = BankExportReader.Read(path);
-            return ImportOutcome.From(MoneyDatabase.Import(databasePath, export, DateTime.Now));
+            var result = MoneyDatabase.Import(databasePath, export, DateTime.Now);
+            return ImportOutcome.From(result, MoneyDatabase.LoadAccounts(databasePath));
         }
         // Whatever goes wrong with one file (not a workbook, no transaction sheet, locked, database
         // error) is shown on that file's card; the other files are still imported.
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             return ImportOutcome.Failed(fileName, exception.Message);
+        }
+    }
+
+    private bool SaveName(AccountRowViewModel row, string name)
+    {
+        try
+        {
+            MoneyDatabase.SetAccountName(databasePath, row.AccountNumber, name);
+            accountsRenamed();
+            return true;
+        }
+        catch (Exception exception) when (exception is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            row.Error = $"Not saved: {exception.Message}";
+            return false;
         }
     }
 }

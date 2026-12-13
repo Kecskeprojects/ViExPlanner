@@ -10,7 +10,8 @@ namespace ViExPlanner.Core.Tools;
 /// </summary>
 public static class MoneyDatabase
 {
-    private const int SchemaVersion = 1;
+    /// <summary>1: Imports and Transactions. 2: Accounts.</summary>
+    private const int SchemaVersion = 2;
     private const string TimeFormat = "yyyy-MM-dd HH:mm:ss";
     private const string DateFormat = "yyyy-MM-dd";
 
@@ -18,15 +19,54 @@ public static class MoneyDatabase
         "Id, ImportId, AccountNumber, CounterpartyAccount, CounterpartyName, TransactionType, Note, " +
         "BankCategory, BankId, Time, BookingDate, Amount, Currency";
 
+    /// <summary>Creates money.db, or brings an older one up to the current schema, in one database transaction.</summary>
     public static void EnsureCreated(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using var connection = Open(path);
         using var versionQuery = Command(connection, null, "PRAGMA user_version;");
-        if (Convert.ToInt32(versionQuery.ExecuteScalar(), CultureInfo.InvariantCulture) >= SchemaVersion)
+        var version = Convert.ToInt32(versionQuery.ExecuteScalar(), CultureInfo.InvariantCulture);
+        if (version >= SchemaVersion)
             return;
 
-        using var create = Command(connection, null, """
+        using var dbTransaction = connection.BeginTransaction();
+        if (version < 1)
+            CreateImportsAndTransactions(connection, dbTransaction);
+        if (version < 2)
+            AddAccounts(connection, dbTransaction);
+        using var setVersion = Command(connection, dbTransaction, $"PRAGMA user_version = {SchemaVersion};");
+        setVersion.ExecuteNonQuery();
+        dbTransaction.Commit();
+    }
+
+    /// <summary>Every account in money.db, named or not.</summary>
+    public static AccountDirectory LoadAccounts(string path)
+    {
+        using var connection = Open(path);
+        using var command = Command(connection, null, "SELECT AccountNumber, Name FROM Accounts;");
+        using var reader = command.ExecuteReader();
+        var accounts = new List<Account>();
+        while (reader.Read())
+            accounts.Add(new Account { AccountNumber = reader.GetString(0), Name = reader.GetString(1) });
+        return new AccountDirectory(accounts);
+    }
+
+    /// <summary>Gives an account its short name. An empty name removes it, so the number shows again.</summary>
+    public static void SetAccountName(string path, string accountNumber, string name)
+    {
+        using var connection = Open(path);
+        using var command = Command(connection, null, """
+            INSERT INTO Accounts (AccountNumber, Name) VALUES ($number, $name)
+            ON CONFLICT (AccountNumber) DO UPDATE SET Name = excluded.Name;
+            """);
+        command.Parameters.AddWithValue("$number", accountNumber);
+        command.Parameters.AddWithValue("$name", name.Trim());
+        command.ExecuteNonQuery();
+    }
+
+    private static void CreateImportsAndTransactions(SqliteConnection connection, SqliteTransaction dbTransaction)
+    {
+        using var create = Command(connection, dbTransaction, """
             CREATE TABLE IF NOT EXISTS Imports (
                 Id INTEGER PRIMARY KEY,
                 FileName TEXT NOT NULL,
@@ -58,9 +98,46 @@ public static class MoneyDatabase
                 UNIQUE (AccountNumber, BankId)
             );
             CREATE INDEX IF NOT EXISTS IX_Transactions_Time ON Transactions (Time);
-            PRAGMA user_version = 1;
             """);
         create.ExecuteNonQuery();
+    }
+
+    /// <summary>Version 2: the Accounts table, filled from the transactions and imports already stored.</summary>
+    private static void AddAccounts(SqliteConnection connection, SqliteTransaction dbTransaction)
+    {
+        using var create = Command(connection, dbTransaction, """
+            CREATE TABLE IF NOT EXISTS Accounts (
+                AccountNumber TEXT PRIMARY KEY,
+                Name TEXT NOT NULL DEFAULT ''
+            );
+            INSERT OR IGNORE INTO Accounts (AccountNumber) SELECT DISTINCT AccountNumber FROM Transactions;
+            """);
+        create.ExecuteNonQuery();
+
+        using var importAccounts = Command(connection, dbTransaction, "SELECT Accounts FROM Imports;");
+        var listed = new List<string>();
+        using (var reader = importAccounts.ExecuteReader())
+        {
+            while (reader.Read())
+                listed.AddRange(AccountNumbers.SplitList(reader.GetString(0)));
+        }
+        RegisterAccounts(connection, dbTransaction, listed);
+    }
+
+    /// <summary>Adds the accounts money.db does not know yet, without a name. Returns those it added.</summary>
+    private static List<string> RegisterAccounts(SqliteConnection connection, SqliteTransaction dbTransaction,
+        IEnumerable<string> accountNumbers)
+    {
+        using var command = Command(connection, dbTransaction, "INSERT OR IGNORE INTO Accounts (AccountNumber) VALUES ($number);");
+        var number = command.Parameters.Add("$number", SqliteType.Text);
+        var added = new List<string>();
+        foreach (var accountNumber in accountNumbers.Where(n => n.Length > 0).Distinct())
+        {
+            number.Value = accountNumber;
+            if (command.ExecuteNonQuery() > 0)
+                added.Add(accountNumber);
+        }
+        return added;
     }
 
     /// <summary>Every stored transaction, newest first.</summary>
@@ -122,11 +199,14 @@ public static class MoneyDatabase
             PendingDropped = plan.PendingDropped,
         };
         record = record with { Id = InsertImport(connection, dbTransaction, record) };
+        // The header names accounts even when they have no rows in the period.
+        var newAccounts = RegisterAccounts(connection, dbTransaction,
+            export.CoveredAccounts.Order(StringComparer.Ordinal).Concat(export.Transactions.Select(t => t.AccountNumber)));
         DeleteTransactions(connection, dbTransaction, plan.PendingToRemove);
         InsertTransactions(connection, dbTransaction, plan.ToInsert, record.Id);
 
         dbTransaction.Commit();
-        return new ImportResult(record, export);
+        return new ImportResult(record, export) { NewAccounts = newAccounts };
     }
 
     private static List<Transaction> LoadTransactions(SqliteConnection connection, SqliteTransaction? dbTransaction)

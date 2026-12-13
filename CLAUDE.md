@@ -15,7 +15,7 @@ screenshots) is in `docs/mockup/`. Its README says which parts are built.
 | `ViExPlanner.Tests` (xUnit) | Tests for Core. They build xlsx files in memory (`SampleExport`), so no real export is needed. |
 
 Folders in each project:
-- `Tools/`: static helper classes (`BankExportReader`, `ImportMerger`, `MoneyDatabase`, `PeriodGrouping`, `TransactionFiltering`, `MoneyText`, `AccountNumbers`, `AppPaths`).
+- `Tools/`: static helper classes (`BankExportReader`, `ImportMerger`, `MoneyDatabase`, `AccountSummaries`, `PeriodGrouping`, `TransactionFiltering`, `MoneyText`, `AccountNumbers`, `AppPaths`).
 - `Communication/`: data-carrying types (records), even when only tools use them.
 - App only: `ViewModels/`, `Views/`.
 
@@ -39,8 +39,13 @@ up by copying the folder.
 is never left locked):
 - `Imports`: one row per imported file (period, accounts, counts).
 - `Transactions`: `UNIQUE (AccountNumber, BankId)`, index on `Time`. `ImportId` references `Imports`.
+- `Accounts`: account number and short name (empty until set). `Import` adds every account in the
+  export's header or rows that is not there yet, and returns them as `ImportResult.NewAccounts`.
+  `LoadAccounts` gives an `AccountDirectory`: `Label(number)` is the name, or the formatted number.
 - Values are stored as text: amounts as invariant decimals, times `yyyy-MM-dd HH:mm:ss`, dates `yyyy-MM-dd`.
-- The schema version is `PRAGMA user_version` (now 1). A schema change bumps it, and `EnsureCreated` migrates.
+- The schema version is `PRAGMA user_version` (now 2). A schema change bumps it, and `EnsureCreated`
+  migrates step by step in one database transaction (version 2 added `Accounts`, filled from the stored
+  rows and imports). Migrations are tested from a hand-made older file (`AccountTests`).
 - `Import` plans and writes in one database transaction.
 
 ## The bank export
@@ -104,7 +109,11 @@ Importing the same file twice adds nothing. This is tested in `ImportMergerTests
   When grouped, a column header click sorts inside each group (`TransactionsView.OnSorting`, via `GroupIndex`).
   Search ignores case and accents and matches every word.
 - Import page: `ImportFilesAsync` reads and imports each file on a background task. A failure is shown
-  on that file's card and does not stop the others. Then the app reloads once.
+  on that file's card and does not stop the others. Then the app reloads once. A file's card names
+  the accounts it brought. Each account has a name box (`AccountRowViewModel`): it saves on leaving
+  the box or Enter (Esc undoes), then only the Transactions page is relabelled, so focus stays put.
+- Account names show in the account filter, the grid's Account column and the details pane. The filter
+  lists only accounts with transactions.
 - Interface language is English. Bank column names stay Hungarian where shown, so they can be matched to the export.
 - Amounts: `MoneyText` (hu-HU digits, `−` minus sign, `Ft` for HUF, two decimals otherwise).
   Totals are kept per currency, never summed across currencies.

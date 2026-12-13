@@ -5,10 +5,6 @@ done). Decisions to leave something as it is stay here, with their reasons.
 
 ## Phase 2: overview and balance (planned 2026-12-07)
 
-- **Account names.** An `Accounts` table in money.db (account number, short name), filled on import
-  whenever a new account number shows up. An account without a name shows its number, as today.
-  Names are set on the Import page. Use them in the account filter, the Import page, and a narrow
-  Account column in the transactions grid. Today these show the full 24-digit number.
 - **Balance chart.** The export has no balance column. Ask for one known balance per account (an
   anchor: amount on a date, read from the bank app) and compute the balance from the transactions
   around it. One line per account, in the account's currency. An account without an anchor has no line.
@@ -122,7 +118,11 @@ The Discord bot and KecskeProjectsSite are on .NET 11. Before a move, read this:
 
 - **Accounts are open-ended (2026-12-13).** More accounts will be opened, so nothing may list the
   three of today in code. Checked on that day: the Phase 1 code builds every account list from the
-  data and has no fixed set. The Phase 2 items above are written the same way.
+  data and has no fixed set. The Phase 2 items above are written the same way. Account names
+  (same day) follow it: the `Accounts` table fills itself from imports.
+- **Account names are free text (2026-12-13).** Two accounts may get the same name; the filter adds
+  the currency, and the details pane shows the number under the name. Search does not look at
+  account names: the account filter does that job.
 
 - **The data folder lives next to the exe (2026-12-07).** money.db is not critical data. Keeping it
   beside the app makes it easy to find and back up. The app must not be installed into Program Files.

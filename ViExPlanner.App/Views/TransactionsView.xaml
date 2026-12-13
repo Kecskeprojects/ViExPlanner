@@ -178,7 +178,15 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Date" Binding="{Binding TimeText}" SortMemberPath="Time" Width="126"
                                         ElementStyle="{StaticResource CellText}" />
-                    <DataGridTemplateColumn Header="Counterparty" SortMemberPath="CounterpartyName" Width="2*">
+                    <DataGridTemplateColumn Header="Account" SortMemberPath="AccountLabel" Width="1.3*" MinWidth="70">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding AccountLabel}" Style="{StaticResource CellText}"
+                                           ToolTip="{Binding AccountLabel}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Counterparty" SortMemberPath="CounterpartyName" Width="2*" MinWidth="120">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <DockPanel VerticalAlignment="Center" Margin="6,0">

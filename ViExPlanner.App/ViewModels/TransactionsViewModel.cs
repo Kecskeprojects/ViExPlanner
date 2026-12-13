@@ -43,6 +43,7 @@ public sealed partial class TransactionsViewModel : PageViewModel
 
     private readonly Action openImport;
     private IReadOnlyList<Transaction> transactions = [];
+    private AccountDirectory accounts = AccountDirectory.Empty;
     private bool loading;
 
     [ObservableProperty]
@@ -118,7 +119,7 @@ public sealed partial class TransactionsViewModel : PageViewModel
 
     public bool HasNoSelection => SelectedRow is null;
 
-    public IReadOnlyList<DetailField> Details => SelectedRow is { } row ? DetailField.For(row.Transaction) : [];
+    public IReadOnlyList<DetailField> Details => SelectedRow is { } row ? DetailField.For(row.Transaction, row.Account) : [];
 
     public string SelectedTitle => SelectedRow is { } row
         ? row.CounterpartyName.Length > 0 ? row.CounterpartyName : row.Transaction.TransactionType
@@ -142,19 +143,21 @@ public sealed partial class TransactionsViewModel : PageViewModel
     }
 
     /// <summary>Takes the transactions from money.db (newest first) and keeps the filters where they can stay.</summary>
-    public void Load(IReadOnlyList<Transaction> stored)
+    public void Load(IReadOnlyList<Transaction> stored, AccountDirectory storedAccounts)
     {
         transactions = stored;
+        accounts = storedAccounts;
         HasTransactions = stored.Count > 0;
 
         loading = true;
         try
         {
+            // Only accounts with transactions: choosing one listed in a header alone would always show nothing.
             var account = SelectedAccount?.Value;
-            Accounts.ReplaceAll(AccountSummaries.Build(stored)
-                .OrderBy(summary => summary.AccountNumber, StringComparer.Ordinal)
+            Accounts.ReplaceAll(AccountSummaries.Build(stored, accounts)
+                .Where(summary => summary.Count > 0)
                 .Select(summary => new Option<string?>(
-                    $"{AccountNumbers.Format(summary.AccountNumber)} · {string.Join(", ", summary.Currencies)}",
+                    $"{summary.Account.Label} · {string.Join(", ", summary.Currencies)}",
                     summary.AccountNumber))
                 .Prepend(AllAccounts));
             SelectedAccount = Accounts.FirstOrDefault(option => option.Value == account) ?? AllAccounts;
@@ -171,6 +174,9 @@ public sealed partial class TransactionsViewModel : PageViewModel
         }
         Refresh();
     }
+
+    /// <summary>After an account got a new name: the same transactions, relabelled.</summary>
+    public void SetAccounts(AccountDirectory storedAccounts) => Load(transactions, storedAccounts);
 
     partial void OnSearchTextChanged(string value) => Refresh();
 
@@ -240,7 +246,7 @@ public sealed partial class TransactionsViewModel : PageViewModel
         {
             var group = groups[index];
             var summary = $"{Count(group.Transactions.Count)} · {MoneyText.FormatTotals(group.Totals)}";
-            rowList.AddRange(group.Transactions.Select(t => new TransactionRow(t, group.Key, summary, index)));
+            rowList.AddRange(group.Transactions.Select(t => new TransactionRow(t, accounts.Find(t.AccountNumber), group.Key, summary, index)));
         }
 
         var view = new ListCollectionView(rowList);

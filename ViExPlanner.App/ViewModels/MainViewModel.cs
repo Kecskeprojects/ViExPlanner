@@ -14,7 +14,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         this.databasePath = databasePath;
         Transactions = new TransactionsViewModel(() => CurrentPage = Import);
-        Import = new ImportViewModel(databasePath, dataFolder, Reload);
+        Import = new ImportViewModel(databasePath, dataFolder, Reload, ReloadAccounts);
         Pages = [Transactions, Import];
         Reload();
         CurrentPage = Transactions.HasTransactions ? Transactions : Import;
@@ -38,7 +38,11 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var transactions = MoneyDatabase.LoadTransactions(databasePath);
         var imports = MoneyDatabase.LoadImports(databasePath);
-        Transactions.Load(transactions);
-        Import.Load(transactions, imports);
+        var accounts = MoneyDatabase.LoadAccounts(databasePath);
+        Transactions.Load(transactions, accounts);
+        Import.Load(transactions, imports, accounts);
     }
+
+    /// <summary>After a rename on the Import page, which keeps its own rows (and the focus in them).</summary>
+    private void ReloadAccounts() => Transactions.SetAccounts(MoneyDatabase.LoadAccounts(databasePath));
 }

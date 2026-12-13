@@ -19,7 +19,13 @@ public sealed record ImportOutcome
 
     public bool HasWarnings => Warnings.Count > 0;
 
-    public static ImportOutcome From(ImportResult result)
+    /// <summary>Names the accounts this file brought into money.db, so they can be given a name.</summary>
+    public string NewAccountsText { get; init; } = "";
+
+    public bool HasNewAccounts => NewAccountsText.Length > 0;
+
+    /// <param name="accounts">money.db's accounts after the import, for their names.</param>
+    public static ImportOutcome From(ImportResult result, AccountDirectory accounts)
     {
         var record = result.Record;
         var export = result.Export;
@@ -38,7 +44,16 @@ public sealed record ImportOutcome
         if (export.QueriedAt is { } queriedAt)
             details.Add($"downloaded {Text.Time(queriedAt)}");
         details.Add($"{export.Transactions.Count} rows, {pending} pending");
-        details.Add($"accounts: {string.Join(", ", export.CoveredAccounts.Select(AccountNumbers.Format))}");
+        var covered = record.Accounts.ToHashSet();
+        details.Add($"accounts: {string.Join(", ", accounts.All.Where(a => covered.Contains(a.AccountNumber)).Select(a => a.Label))}");
+
+        var newAccounts = result.NewAccounts.Select(accounts.Label).ToList();
+        var newAccountsText = newAccounts.Count switch
+        {
+            0 => "",
+            1 => $"New account: {newAccounts[0]}. You can give it a name under Accounts in money.db.",
+            _ => $"{newAccounts.Count} new accounts: {string.Join(", ", newAccounts)}. You can give them names under Accounts in money.db.",
+        };
 
         return new ImportOutcome
         {
@@ -47,24 +62,12 @@ public sealed record ImportOutcome
             Headline = string.Join(" · ", parts),
             Details = string.Join(" · ", details),
             Warnings = export.Warnings.Select(w => w.ToString()).ToList(),
+            NewAccountsText = newAccountsText,
         };
     }
 
     public static ImportOutcome Failed(string fileName, string reason) =>
         new() { FileName = fileName, Succeeded = false, Headline = "Not imported", Details = reason };
-}
-
-/// <summary>One account in money.db, as listed on the Import page.</summary>
-public sealed record AccountRow(string Label, string Details)
-{
-    public static AccountRow From(AccountSummary summary)
-    {
-        var pending = summary.PendingCount > 0 ? $" ({summary.PendingCount} pending)" : "";
-        return new AccountRow(
-            AccountNumbers.Format(summary.AccountNumber),
-            $"{string.Join(", ", summary.Currencies)} · {summary.Count} transactions{pending} · " +
-            $"{Text.Date(summary.First)} – {Text.Date(summary.Last)}");
-    }
 }
 
 /// <summary>One past import, as listed on the Import page.</summary>
@@ -78,8 +81,6 @@ public sealed record ImportHistoryRow(string FileName, string Details)
 
 file static class Text
 {
-    public static string Date(DateTime value) => value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
     public static string Time(DateTime value) => value.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     public static string Period(DateOnly? from, DateOnly? to) =>

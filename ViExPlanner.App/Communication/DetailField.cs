@@ -7,9 +7,10 @@ namespace ViExPlanner.App.Communication;
 /// <summary>One column of the selected transaction, with the bank's column name beside it.</summary>
 public sealed record DetailField(string Label, string Column, string Value)
 {
-    public static IReadOnlyList<DetailField> For(Transaction transaction) =>
+    public static IReadOnlyList<DetailField> For(Transaction transaction, Account account) =>
     [
-        new("Account", BankExportReader.AccountColumn, AccountNumbers.Format(transaction.AccountNumber)),
+        new("Account", BankExportReader.AccountColumn,
+            account.HasName ? $"{account.Name}\n{AccountNumbers.Format(account.AccountNumber)}" : account.Label),
         new("Counterparty account", BankExportReader.CounterpartyAccountColumn, OrEmpty(AccountNumbers.Format(transaction.CounterpartyAccount))),
         new("Counterparty", BankExportReader.CounterpartyNameColumn, OrEmpty(transaction.CounterpartyName)),
         new("Type", BankExportReader.TypeColumn, OrEmpty(transaction.TransactionType, transaction.IsPending ? "(empty while pending)" : "(empty)")),

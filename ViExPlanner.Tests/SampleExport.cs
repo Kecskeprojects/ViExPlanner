@@ -52,19 +52,21 @@ internal static class SampleExport
     /// <param name="rows">Defaults to <see cref="DefaultRows"/>.</param>
     /// <param name="columnOrder">Indexes into <see cref="Columns"/>, to write the columns in another order.</param>
     /// <param name="adjust">Changes made to the sheet after it is filled.</param>
+    /// <param name="accounts">The header's Számlaszám list; defaults to the main and the EUR account.</param>
     public static MemoryStream Create(
         IEnumerable<SampleRow>? rows = null,
         string from = "2026-12-01",
         string to = "2026-12-07",
         string queriedAt = "2026-12-07 19:41:05",
         int[]? columnOrder = null,
-        Action<IXLWorksheet>? adjust = null)
+        Action<IXLWorksheet>? adjust = null,
+        string[]? accounts = null)
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("Tranzakciók");
         sheet.Cell(1, 1).Value = "Számlatörténet";
         sheet.Cell(3, 1).Value = "Számlaszám";
-        sheet.Cell(3, 2).Value = $"{MainAccount}, {EuroAccount}";
+        sheet.Cell(3, 2).Value = string.Join(", ", accounts ?? [MainAccount, EuroAccount]);
         sheet.Cell(4, 1).Value = "Lekérdezés időpontja";
         sheet.Cell(4, 2).Value = queriedAt;
         sheet.Cell(5, 1).Value = "Lekérdezés kezdete";
