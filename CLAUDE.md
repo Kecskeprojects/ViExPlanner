@@ -10,9 +10,9 @@ screenshots) is in `docs/mockup/`. Its README says which parts are built.
 
 | Project | What it holds |
 |---|---|
-| `ViExPlanner.Core` (net10.0) | Everything that does not need WPF or the database: reading exports, merging imports, grouping, filtering, formatting. |
-| `ViExPlanner.DatabaseORM` (net10.0) | money.db through EF Core: models, context, generic repository, services, migrations. |
-| `ViExPlanner.App` (net10.0-windows, WPF, assembly `ViExPlanner.exe`) | Window, pages, view models. CommunityToolkit.Mvvm. |
+| `ViExPlanner.Core` (net11.0) | Everything that does not need WPF or the database: reading exports, merging imports, grouping, filtering, formatting. |
+| `ViExPlanner.DatabaseORM` (net11.0) | money.db through EF Core, code first: models, context, generic repository, services. |
+| `ViExPlanner.App` (net11.0-windows, WPF, assembly `ViExPlanner.exe`) | Window, pages, view models. CommunityToolkit.Mvvm. |
 | `ViExPlanner.Tests` (xUnit) | Tests for Core and the database services. They build xlsx files in memory (`SampleExport`), so no real export is needed. |
 
 Folders in each project:
@@ -28,7 +28,7 @@ dotnet run --project ViExPlanner.App
 ```
 Builds must have no warnings. Suppress one only with a written justification.
 
-Packages: ClosedXML (xlsx), Microsoft.Data.Sqlite, CommunityToolkit.Mvvm, xUnit.
+Packages: ClosedXML (xlsx), EF Core SQLite, Mapster, Microsoft.Extensions.DependencyInjection, CommunityToolkit.Mvvm, xUnit.
 
 ## Data folder
 
@@ -41,16 +41,18 @@ Database layer: `ViExPlanner.DatabaseORM`, EF Core (SQLite) in the layout of the
 (open generic, scoped), services (`IImportService`, `ITransactionService`, `IAccountService`) on
 `GenericService<T>`, Mapster mappings (`Mapping/MappingConfiguration`) between the models and Core's records.
 Services take and return Core records, never EF models.
-- `DatabaseStartup.ConfigureDatabaseServices` registers it all; `PrepareDatabaseAsync` applies the migrations.
+- `DatabaseStartup.ConfigureDatabaseServices` registers it all. `PrepareDatabaseAsync` creates money.db with
+  `EnsureCreated` when there is none. No migrations: an existing money.db is never changed (`Context/README.txt`).
 - `AppStartup` (App) builds the service provider. View models open a scope per piece of work
   (`using IServiceScope scope = services.CreateScope()`), so each DbContext is short-lived.
-- Tables: `Accounts` (unique `AccountNumber`, `Name`), `Imports`, `ImportAccounts` (which accounts an export
-  covered), `Transactions` (unique `(AccountId, BankId)`, index on `Time`, FKs to `Accounts` and `Imports`).
+- `MoneyDbContext` spells out every table, column, type, length, key, index and constraint name. Tables:
+  `Account` (unique `AccountNumber`, `Name`), `Import`, `ImportAccount` (which accounts an export covered),
+  `Transaction` (unique `(AccountId, BankId)`, index on `Time`, FKs to `Account` and `Import`).
 - `ImportService.ImportAsync` plans with `ImportMerger`, adds new accounts, and saves everything with one
   `SaveChangesAsync` (one database transaction). It returns new accounts as `ImportResult.NewAccounts`.
 - `Pooling=False`, so the file is never left open between calls.
-- Schema changes: edit the models/context, then `dotnet ef migrations add Name --project ViExPlanner.DatabaseORM`
-  (`dotnet-ef` is a local tool: `dotnet tool restore`). Tests use `TestDatabase` (real registrations, temp file).
+- Schema changes: edit the models and `MoneyDbContext`, then delete money.db and import the exports again.
+  Tests use `TestDatabase` (real registrations, temp file).
 
 ## The bank export
 
@@ -61,7 +63,8 @@ The bank's account-history download ("Számlatörténet"), one sheet:
   Columns may be reordered or added. Required: `Számlaszám`, `Banki azonosító`, `Tranzakció időpontja`, `Összeg`.
   Also read: `Ellenoldali számlaszám`, `Ellenoldali név`, `Forgalom típusa`, `Közlemény`,
   `Tranzakció kategória`, `Könyvelés dátuma`, `Devizanem` (missing → HUF, with a warning).
-- Cells are text in the "General" format. The amount is a number.
+- Cells are text in the "General" format. The amount is a number, read through its 15-digit text: on .NET 11
+  a `(decimal)` cast keeps the double's binary tail (1234.56 → 1234.5599999…).
 - **Account numbers and IDs are read as text, never as numbers.** Excel keeps 15 significant digits, so
   a 24-digit account stored as a number has lost digits; the reader keeps it but warns.
   Account numbers vary in length; `AccountNumbers.Normalize` strips spaces and dashes.

@@ -268,7 +268,9 @@ public static class BankExportReader
         var value = cell.Value;
         if (value.IsNumber)
         {
-            amount = (decimal)value.GetNumber();
+            // Excel keeps 15 significant digits. Since .NET 11, (decimal) converts the double exactly, so 1234.56 would
+            // become 1234.5599999999999454…; going through the 15-digit text gives back what the cell shows
+            amount = decimal.Parse(value.GetNumber().ToString("G15", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
             return true;
         }
         if (value.IsText)

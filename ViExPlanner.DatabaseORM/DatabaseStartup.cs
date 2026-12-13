@@ -34,7 +34,10 @@ public static class DatabaseStartup
         _ = services.AddScoped<ITransactionService, TransactionService>();
     }
 
-    /// <summary>Creates money.db (and its folder), or applies the migrations it lacks.</summary>
+    /// <summary>
+    /// Creates money.db (and its folder) from <see cref="MoneyDbContext"/> when there is none. An existing money.db is
+    /// used as it is, even when the model has changed since: see Context/README.txt.
+    /// </summary>
     public static async Task PrepareDatabaseAsync(IServiceProvider services)
     {
         using IServiceScope scope = services.CreateScope();
@@ -44,14 +47,14 @@ public static class DatabaseStartup
         string path = Path.GetFullPath(new SqliteConnectionStringBuilder(context.Database.GetConnectionString()).DataSource);
         _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
-        await context.Database.MigrateAsync();
+        _ = await context.Database.EnsureCreatedAsync();
     }
 
     /// <summary>
     /// Without pooling, every connection closes the file when it is disposed, so the data folder can be
     /// copied (backed up) while the app runs.
     /// </summary>
-    internal static string ConnectionString(string databasePath)
+    private static string ConnectionString(string databasePath)
     {
         return new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString();
     }

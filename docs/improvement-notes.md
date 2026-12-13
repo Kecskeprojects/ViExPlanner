@@ -43,9 +43,10 @@ done). Decisions to leave something as it is stay here, with their reasons.
 ## Tooling (investigated 2026-12-08)
 
 - **The tests are on xUnit v2.** NuGet marks `xunit` 2.9.3 deprecated ("Legacy", successor
-  `xunit.v3`). The test project still has the template's VSTest setup: `coverlet.collector` 6.0.4
-  (current: 10.x), `Microsoft.NET.Test.Sdk` 17.14.1 (18.12) and `xunit.runner.visualstudio` 3.1.4
-  (4.x). The Discord bot and KecskeProjectsSite have the current setup to copy:
+  `xunit.v3`). The test project still has the template's VSTest setup, its packages
+  updated on 2026-12-13 (`coverlet.collector` 10.1.1, `Microsoft.NET.Test.Sdk` 18.13.0,
+  `xunit.runner.visualstudio` 4.0.2, which still runs v2 tests). The Discord bot and
+  KecskeProjectsSite have the current setup to copy:
   - `xunit.v3` instead of `xunit`, with `<OutputType>Exe</OutputType>` (v3 test projects are
     executables).
   - A root `global.json` with `"test": { "runner": "Microsoft.Testing.Platform" }`. The test command
@@ -54,7 +55,7 @@ done). Decisions to leave something as it is stay here, with their reasons.
     only works under VSTest.
   - Keep `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` (updated) for Visual Studio's Test
     Explorer, as the other two projects do.
-  - The 36 test methods are plain `[Fact]` / `[Theory]` tests with no fixtures or output helpers,
+  - The test methods are plain `[Fact]` / `[Theory]` tests with no fixtures or output helpers,
     so the move should need few code changes.
 - **`[ObservableProperty]` on fields.** The view models use the toolkit's older field form (18
   fields: `ImportViewModel` 2, `MainViewModel` 1, `TransactionsViewModel` 15). CommunityToolkit.Mvvm
@@ -73,28 +74,18 @@ done). Decisions to leave something as it is stay here, with their reasons.
     working copy and 5 are CRLF).
   - Expect the stricter analyzers to report warnings at first, to fix rather than silence.
 
-## .NET 11 (investigated 2026-12-08)
+## .NET 11 (moved 2026-12-13)
 
-The app stays on .NET 10, an LTS release supported until November 2028, so there is no need to move.
-The Discord bot and KecskeProjectsSite are on .NET 11. Before a move, read this:
+The solution moved from .NET 10 on 2026-12-13, with EF Core 11 and the amount fix (`BankExportReader.TryReadAmount`
+reads a number cell through its 15-digit text; a plain cast keeps the double's binary tail on .NET 11).
 
-- **Fix the amount conversion first.** .NET 11 converts `double` to `decimal` exactly: `(decimal)1234.56`
-  gives `1234.5599999999999454303178936` on .NET 11 and `1234.56` on .NET 10 (run 2026-12-08).
-  `BankExportReader.TryReadAmount` casts the double ClosedXML returns (`(decimal)value.GetNumber()`),
-  so amounts read from numeric cells would be stored in money.db with those long tails. Round after
-  converting, `Math.Round((decimal)value.GetNumber(), 2)`, and add a test with such an amount.
-- **WPF** in .NET 11 only fixes bugs, among them Fluent theme backdrop and background fixes on
-  Windows 10, which the dev PC runs ([WPF .NET 11](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/whats-new/net110)).
-- **Runtime async** is opt-in, as in the other two projects: `<Features>runtime-async=on</Features>` in
-  the project files (or a `Directory.Build.props`) runs `async` methods without compiler-built state
-  machines, which shortens exception stack traces and allocates less.
-- **Nothing else applies.** C# 15's collection-expression arguments fit only
+- **Runtime async is not turned on.** It is opt-in: `<Features>runtime-async=on</Features>` in the project
+  files (or a `Directory.Build.props`) runs `async` methods without compiler-built state machines, which
+  shortens exception stack traces and allocates less. Neither the Discord bot nor KecskeProjectsSite uses it yet.
+- **C# 15 has nothing to replace (investigated 2026-12-08).** Collection-expression arguments fit only
   `BankExportReader.cs:71` (`new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)`), which
   starts empty and reads as well as it is. Unions, the new LINQ joins and `EqualityComparer<T>.Create`
   have nothing to replace.
-- **EF Core moves with it.** The database layer is on EF Core 10 (10.0.16), because EF Core 11 targets
-  only net11.0. Move `Microsoft.EntityFrameworkCore.Sqlite`, `.Design` and the local `dotnet-ef` tool
-  (`dotnet-tools.json`) to 11 in the same step.
 
 ## Ideas (2026-12-07)
 
@@ -119,15 +110,18 @@ The Discord bot and KecskeProjectsSite are on .NET 11. Before a move, read this:
 
 ## Decisions
 
-- **money.db goes through EF Core (2026-12-13).** The hand-written SQL (`MoneyDatabase`) was replaced by
-  `ViExPlanner.DatabaseORM`, laid out like KecskeProjectsSite: generic repository, services, Mapster,
-  migrations. Older money.db files are not detected or converted: this is early development, so a
-  money.db from before EF Core is simply deleted (the start then fails with "table already exists").
-  From here on, schema changes go through migrations.
+- **money.db goes through EF Core, code first, without migrations (2026-12-13).** The hand-written SQL
+  (`MoneyDatabase`) was replaced by `ViExPlanner.DatabaseORM`, laid out like KecskeProjectsSite: generic
+  repository, services, Mapster, singular table names, and a context that spells out every table, column,
+  type, length, key, index and constraint name. `EnsureCreated` builds money.db on the first start and
+  never changes it after. That is fine while everything but the account names comes from the exports:
+  after a schema change, delete money.db and import again. Older money.db files are not detected or
+  converted. Once money.db holds data that can't be re-imported (the spending plan), switch to
+  migrations: the steps are in `ViExPlanner.DatabaseORM/Context/README.txt`.
 - **Accounts are open-ended (2026-12-13).** More accounts will be opened, so nothing may list the
   three of today in code. Checked on that day: the Phase 1 code builds every account list from the
   data and has no fixed set. The Phase 2 items above are written the same way. Account names
-  (same day) follow it: the `Accounts` table fills itself from imports.
+  (same day) follow it: the `Account` table fills itself from imports.
 - **Account names are free text (2026-12-13).** Two accounts may get the same name; the filter adds
   the currency, and the details pane shows the number under the name. Search does not look at
   account names: the account filter does that job.

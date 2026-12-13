@@ -64,6 +64,15 @@ public sealed class BankExportReaderTests
     }
 
     [Fact]
+    public void An_amount_reads_as_the_cell_shows_it_not_as_its_binary_double()
+    {
+        // 1234.56 has no exact double; since .NET 11 a plain (decimal) cast keeps the binary tail
+        SampleRow row = SampleExport.EuroDeposit with { Amount = 1234.56m };
+
+        Assert.Equal(1234.56m, Assert.Single(Read(SampleExport.Create([row])).Transactions).Amount);
+    }
+
+    [Fact]
     public void An_account_number_stored_as_a_number_is_read_but_reported()
     {
         var stream = SampleExport.Create(adjust: sheet => sheet.Cell(SampleExport.HeaderRow + 1, 1).Value = 117730160123456700000000d);
